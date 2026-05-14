@@ -8,13 +8,10 @@ trait Encryptable
 {
     public function setAttribute($key, $value)
     {
-        if ($this->isEncryptable($key) && $value !== null && !is_numeric($value) && !$this->isAlreadyEncrypted($value)) {
-            try {
-                $value = 'AES:' . AES256Encryption::encrypt((string)$value);
-            } catch (\Exception $e) {
-                // Silent fail
-            }
+        if ($this->isEncryptable($key) && $value !== null && !$this->isAlreadyEncrypted($value)) {
+            $value = 'AES:' . AES256Encryption::encrypt((string) $value);
         }
+
         return parent::setAttribute($key, $value);
     }
 

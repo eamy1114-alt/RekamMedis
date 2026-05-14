@@ -174,7 +174,7 @@
     <div class="container">
         <div class="sidebar">
             <div class="profile">
-                <img src="https://cdn-icons-png.flaticon.com/512/847/847969.png" alt="Profile">
+                <div aria-hidden="true" style="width:80px;height:80px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:#e0f2f1;border:3px solid #009688;font-size:34px;">👤</div>
                 <h4>{{ auth()->user()->name ?? 'Pasien' }}</h4>
                 <p>{{ auth()->user()->email ?? '' }}</p>
             </div>
@@ -249,6 +249,12 @@
     </div>
 
     <script>
+        function escapeHtml(value) {
+            const div = document.createElement('div');
+            div.textContent = value ?? '';
+            return div.innerHTML;
+        }
+
         function loadAksesRequests() {
             fetch('/api/akses-requests', {
                 method: 'GET',
@@ -279,19 +285,29 @@
             
             let html = '';
             requests.forEach(req => {
+                const requestId = Number(req.id);
+                if (!Number.isInteger(requestId) || requestId < 1) {
+                    return;
+                }
+
+                const dokterNama = escapeHtml(req.dokter?.name || '-');
+                const dokterPoli = escapeHtml(req.dokter?.poli || 'Umum');
+                const keluhan = escapeHtml((req.pasien?.keluhan || '-').substring(0, 50));
+                const tanggal = escapeHtml(new Date(req.created_at).toLocaleString('id-ID'));
+
                 html += `
                     <div class="request-item">
-                        <p><strong>Dokter:</strong> ${req.dokter?.name || '-'}</p>
-                        <p><strong>Poli:</strong> ${req.dokter?.poli || 'Umum'}</p>
-                        <p><strong>Keluhan:</strong> ${req.pasien?.keluhan?.substring(0, 50) || '-'}...</p>
-                        <p><strong>Tanggal:</strong> ${new Date(req.created_at).toLocaleString('id-ID')}</p>
+                        <p><strong>Dokter:</strong> ${dokterNama}</p>
+                        <p><strong>Poli:</strong> ${dokterPoli}</p>
+                        <p><strong>Keluhan:</strong> ${keluhan}...</p>
+                        <p><strong>Tanggal:</strong> ${tanggal}</p>
                         <p><strong>Durasi Akses:</strong> 30 menit</p>
                         <div style="margin-top: 10px; display: flex; gap: 10px;">
-                            <form method="POST" action="/akses/approve/${req.id}" style="display:inline;">
+                            <form method="POST" action="/akses/approve/${requestId}" style="display:inline;">
                                 @csrf
                                 <button type="submit" class="btn btn-approve" onclick="return confirm('Setujui akses ini? Akses akan aktif selama 30 menit.')">✅ Setujui (30 menit)</button>
                             </form>
-                            <form method="POST" action="/akses/deny/${req.id}" style="display:inline;">
+                            <form method="POST" action="/akses/deny/${requestId}" style="display:inline;">
                                 @csrf
                                 <button type="submit" class="btn btn-deny" onclick="return confirm('Tolak akses ini?')">❌ Tolak</button>
                             </form>

@@ -87,7 +87,7 @@
             <!-- Foto Rontgen -->
             @if($rekamMedis->foto_rontgen)
             <div class="info"><strong>Foto Rontgen:</strong></div>
-            <a href="{{ asset('storage/' . $rekamMedis->foto_rontgen) }}" target="_blank" class="btn btn-warning">
+            <a href="{{ route('rekam-medis.file', [$rekamMedis->id, 'foto_rontgen']) }}" target="_blank" class="btn btn-warning">
                 📷 Lihat Rontgen
             </a>
             <br>
@@ -96,7 +96,7 @@
             <!-- Hasil Lab -->
             @if($rekamMedis->hasil_lab)
             <div class="info"><strong>Hasil Lab:</strong></div>
-            <a href="{{ asset('storage/' . $rekamMedis->hasil_lab) }}" target="_blank" class="btn btn-warning">
+            <a href="{{ route('rekam-medis.file', [$rekamMedis->id, 'hasil_lab']) }}" target="_blank" class="btn btn-warning">
                 📄 Download Hasil Lab (PDF)
             </a>
             @endif

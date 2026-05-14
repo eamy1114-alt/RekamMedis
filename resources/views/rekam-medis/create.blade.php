@@ -110,7 +110,7 @@
     <div class="container">
         <div class="sidebar">
             <div class="profile-sidebar">
-                <img src="https://cdn-icons-png.flaticon.com/512/847/847969.png">
+                <div aria-hidden="true" style="width:90px;height:90px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:#e0f2f1;border:3px solid #009688;font-size:38px;">👤</div>
                 <h4>dr. {{ auth()->user()->name ?? 'Eka Aditya' }}</h4>
                 <p>Poli Umum</p>
             </div>

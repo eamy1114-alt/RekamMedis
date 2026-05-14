@@ -133,7 +133,7 @@
 <div class="container">
     <div class="sidebar">
         <div class="profile-sidebar">
-            <img src="https://cdn-icons-png.flaticon.com/512/387/387561.png">
+            <div aria-hidden="true" style="width:90px;height:90px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:#e0f2f1;border:3px solid #009688;font-size:38px;">👤</div>
             <h4>dr. {{ auth()->user()->name ?? 'Dokter' }}</h4>
             <p>{{ auth()->user()->id_dokter ?? '-' }}</p>
             <p>{{ auth()->user()->poli ?? 'Umum' }}</p>
@@ -182,7 +182,7 @@
                             @endphp
                             <tr>
                                 <td class="px-4 py-2">{{ $index + 1 }}</td>
-                                <td class="px-4 py-2">{{ $item->pasien_nama_lengkap ?? $item->pasien->name ?? '-' }}</td>
+                                <td class="px-4 py-2">{{ $item->pasien->nama_lengkap ?? '-' }}</td>
                                 <td class="px-4 py-2">
                                     <span class="sisa-waktu {{ $sisaWaktuClass }}">
                                         {{ $sisaWaktuText }}
@@ -190,8 +190,8 @@
                                 </td>
                                 <td class="px-4 py-2">{{ \Carbon\Carbon::parse($item->updated_at)->format('d/m/Y H:i') }}</td>
                                 <td class="px-4 py-2">
-                                    @if($item->pasien_data_id && !$isExpired)
-                                        <a href="{{ route('rekam-medis.pasien', $item->pasien_data_id) }}" class="btn btn-sm">
+                                    @if($item->pasien_id && !$isExpired)
+                                        <a href="{{ route('rekam-medis.pasien', $item->pasien_id) }}" class="btn btn-sm">
                                             📋 Lihat Semua Rekam Medis
                                         </a>
                                     @elseif($isExpired)

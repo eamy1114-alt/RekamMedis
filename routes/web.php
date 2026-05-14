@@ -1,10 +1,16 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\ConfirmablePasswordController;
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PasienController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RekamMedisController;
 use App\Http\Controllers\AksesController;
 use App\Http\Controllers\DataVKController;
@@ -35,8 +41,16 @@ Route::get('/dashboard', function () {
     if (!auth()->check()) {
         return redirect()->route('login');
     }
-    $role = auth()->user()->role;
-    return redirect()->route("dashboard.{$role}");
+
+    $dashboardRoute = match (auth()->user()->role) {
+        'admin' => 'dashboard.admin',
+        'dokter' => 'dashboard.dokter',
+        'perawat' => 'dashboard.perawat',
+        'pasien' => 'dashboard.pasien',
+        default => abort(403, 'Role akun tidak valid.'),
+    };
+
+    return redirect()->route($dashboardRoute);
 })->name('dashboard');
 
 // ============================================
@@ -44,14 +58,33 @@ Route::get('/dashboard', function () {
 // ============================================
 Route::get('/home', function () {
     if (auth()->check()) {
-        $role = auth()->user()->role;
-        return redirect()->route("dashboard.{$role}");
+        $dashboardRoute = match (auth()->user()->role) {
+            'admin' => 'dashboard.admin',
+            'dokter' => 'dashboard.dokter',
+            'perawat' => 'dashboard.perawat',
+            'pasien' => 'dashboard.pasien',
+            default => abort(403, 'Role akun tidak valid.'),
+        };
+
+        return redirect()->route($dashboardRoute);
     }
     return view('landing');
 })->name('home');
 
 Route::get('/', function () {
-    return redirect()->route('home');
+    if (auth()->check()) {
+        $dashboardRoute = match (auth()->user()->role) {
+            'admin' => 'dashboard.admin',
+            'dokter' => 'dashboard.dokter',
+            'perawat' => 'dashboard.perawat',
+            'pasien' => 'dashboard.pasien',
+            default => abort(403, 'Role akun tidak valid.'),
+        };
+
+        return redirect()->route($dashboardRoute);
+    }
+
+    return view('landing');
 });
 
 // ============================================
@@ -71,11 +104,15 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/email/verify', function () {
         return view('auth.verify-email');
     })->name('verification.notice');
+
+    Route::get('/verify-email', function () {
+        return view('auth.verify-email');
+    });
     
     // Proses verifikasi email (dari link di email)
     Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
         $request->fulfill();
-        return redirect()->route('dashboard');
+        return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
     })->middleware(['signed'])->name('verification.verify');
     
     // Kirim ulang email verifikasi
@@ -89,6 +126,20 @@ Route::middleware(['auth'])->group(function () {
 // AUTH ROUTES (Login & Register)
 // ============================================
 Route::middleware('guest')->group(function () {
+    Route::post('/login', [AuthenticatedSessionController::class, 'store']);
+
+    Route::get('/register', fn() => view('auth.register'))->name('register');
+    Route::post('/register', [RegisteredUserController::class, 'store']);
+
+    Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])
+        ->name('password.request');
+    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
+        ->name('password.email');
+    Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])
+        ->name('password.reset');
+    Route::post('/reset-password', [NewPasswordController::class, 'store'])
+        ->name('password.store');
+
     // Login Routes
     Route::get('/login/pasien', fn() => view('auth.login-pasien'))->name('login.pasien');
     Route::post('/login/pasien', [LoginController::class, 'loginPasien']);
@@ -105,15 +156,6 @@ Route::middleware('guest')->group(function () {
     // Register Routes
     Route::get('/register/pasien', fn() => view('auth.register-pasien'))->name('register.pasien');
     Route::post('/register/pasien', [RegisteredUserController::class, 'storePasien']);
-    
-    Route::get('/register/dokter', fn() => view('auth.register-dokter'))->name('register.dokter');
-    Route::post('/register/dokter', [RegisteredUserController::class, 'storeDokter']);
-    
-    Route::get('/register/admin', fn() => view('auth.register-admin'))->name('register.admin');
-    Route::post('/register/admin', [RegisteredUserController::class, 'storeAdmin']);
-    
-    Route::get('/register/perawat', fn() => view('auth.register-perawat'))->name('register.perawat');
-    Route::post('/register/perawat', [RegisteredUserController::class, 'storePerawat']);
 });
 
 // ============================================
@@ -125,6 +167,17 @@ Route::post('/logout', function () {
     request()->session()->regenerateToken();
     return redirect('/');
 })->name('logout');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/confirm-password', [ConfirmablePasswordController::class, 'show'])
+        ->name('password.confirm');
+    Route::post('/confirm-password', [ConfirmablePasswordController::class, 'store']);
+    Route::put('/password', [PasswordController::class, 'update'])->name('password.update');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
 
 // ============================================
 // DASHBOARD ROUTES (DENGAN MIDDLEWARE AUTH + VERIFIED)
@@ -150,7 +203,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // ============================================
 // API ROUTES (AJAX)
 // ============================================
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     // Ambil semua data pasien (untuk dashboard perawat)
     Route::get('/api/pasiens', function () {
         $pasiens = App\Models\Pasien::with('dokter')->latest()->get();
@@ -174,7 +227,7 @@ Route::middleware(['auth'])->group(function () {
         });
         
         return response()->json($pasiens);
-    });
+    })->middleware('role:perawat,admin');
     
     // API untuk mengambil daftar dokter (untuk dropdown perawat)
     Route::get('/api/dokters', function () {
@@ -182,27 +235,22 @@ Route::middleware(['auth'])->group(function () {
             ->select('id', 'name', 'poli', 'id_dokter')
             ->orderBy('name')
             ->get();
-    });
+    })->middleware('role:perawat,admin');
     
     // API untuk mengambil rekam medis per pasien
-    Route::get('/api/rekam-medis/pasien/{pasienId}', function ($pasienId) {
-        return App\Models\RekamMedis::where('pasien_id', $pasienId)
-            ->with('dokter')
-            ->orderBy('tanggal_pemeriksaan', 'desc')
-            ->get();
-    });
+    Route::get('/api/rekam-medis/pasien/{pasienId}', [AksesController::class, 'lihatSemuaRekamMedis']);
     
-    // API untuk mengambil SEMUA rekam medis pasien (tanpa cek akses)
+    // API untuk mengambil semua rekam medis pasien dengan cek akses
     Route::get('/api/rekam-medis/semua/{pasienId}', [AksesController::class, 'lihatSemuaRekamMedis']);
     
     // API untuk mengambil permintaan akses pasien
-    Route::get('/api/akses-requests', [AksesController::class, 'getRequests']);
+    Route::get('/api/akses-requests', [AksesController::class, 'getRequests'])->middleware('role:pasien');
 });
 
 // ============================================
 // PASIEN ROUTES (Perawat only)
 // ============================================
-Route::middleware(['auth', 'role:perawat'])->group(function () {
+Route::middleware(['auth', 'verified', 'role:perawat'])->group(function () {
     Route::post('/pasien', [PasienController::class, 'store'])->name('pasien.store');
     Route::get('/pasien/{id}', [PasienController::class, 'show'])->name('pasien.show');
     Route::patch('/pasien/{id}/status', [PasienController::class, 'updateStatus'])->name('pasien.status');
@@ -218,27 +266,31 @@ Route::middleware(['auth', 'role:perawat'])->group(function () {
 // REKAM MEDIS ROUTES (Dokter & Pasien)
 // ============================================
 // Create & Store hanya untuk Dokter
-Route::middleware(['auth', 'role:dokter'])->group(function () {
+Route::middleware(['auth', 'verified', 'role:dokter'])->group(function () {
     Route::get('/rekam-medis/create/{pasienId}', [RekamMedisController::class, 'create'])->name('rekam-medis.create');
     Route::post('/rekam-medis', [RekamMedisController::class, 'store'])->name('rekam-medis.store');
 });
 
-// Show bisa diakses oleh semua role yang sudah login (otorisasi di controller)
-Route::middleware(['auth'])->get('/rekam-medis/{id}', [RekamMedisController::class, 'show'])->name('rekam-medis.show');
-
 // Lihat semua rekam medis pasien (untuk dokter yang sudah dapat akses)
-Route::middleware(['auth'])->get('/rekam-medis/pasien/{pasienId}', [RekamMedisController::class, 'pasienRecords'])->name('rekam-medis.pasien');
+Route::middleware(['auth', 'verified'])->get('/rekam-medis/pasien/{pasienId}', [RekamMedisController::class, 'pasienRecords'])->name('rekam-medis.pasien');
 
 // REKAM MEDIS UNTUK PASIEN
-Route::middleware(['auth', 'role:pasien'])->get('/rekam-medis-saya', [RekamMedisController::class, 'myRecords'])->name('rekam-medis.my');
+Route::middleware(['auth', 'verified', 'role:pasien'])->get('/rekam-medis-saya', [RekamMedisController::class, 'myRecords'])->name('rekam-medis.my');
 
 // REKAM MEDIS ALL (AJAX untuk perawat & admin)
-Route::middleware(['auth'])->get('/rekam-medis/all', [RekamMedisController::class, 'all'])->name('rekam-medis.all');
+Route::middleware(['auth', 'verified', 'role:perawat,admin'])->get('/rekam-medis/all', [RekamMedisController::class, 'all'])->name('rekam-medis.all');
+
+Route::middleware(['auth', 'verified'])->get('/rekam-medis/{id}/file/{type}', [RekamMedisController::class, 'downloadFile'])
+    ->where('type', 'foto_rontgen|hasil_lab')
+    ->name('rekam-medis.file');
+
+// Show bisa diakses oleh semua role yang sudah login (otorisasi di controller)
+Route::middleware(['auth', 'verified'])->get('/rekam-medis/{id}', [RekamMedisController::class, 'show'])->name('rekam-medis.show');
 
 // ============================================
 // KELUHAN PASIEN ROUTES (Pasien only)
 // ============================================
-Route::middleware(['auth', 'role:pasien'])->group(function () {
+Route::middleware(['auth', 'verified', 'role:pasien'])->group(function () {
     Route::get('/keluhan/create', [KeluhanController::class, 'create'])->name('keluhan.create');
     Route::post('/keluhan', [KeluhanController::class, 'store'])->name('keluhan.store');
     Route::get('/keluhan/riwayat', [KeluhanController::class, 'riwayat'])->name('keluhan.riwayat');
@@ -247,17 +299,29 @@ Route::middleware(['auth', 'role:pasien'])->group(function () {
 // ============================================
 // AKSES ROUTES (Dokter & Pasien)
 // ============================================
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'verified', 'role:dokter'])->group(function () {
     Route::post('/akses/request', [AksesController::class, 'request'])->name('akses.request');
+    Route::get('/akses/approved', [AksesController::class, 'approvedList'])->name('akses.approved');
+});
+
+Route::middleware(['auth', 'verified', 'role:pasien'])->group(function () {
     Route::post('/akses/approve/{id}', [AksesController::class, 'approve'])->name('akses.approve');
     Route::post('/akses/deny/{id}', [AksesController::class, 'deny'])->name('akses.deny');
-    Route::get('/akses/approved', [AksesController::class, 'approvedList'])->name('akses.approved');
 });
 
 // ============================================
 // ADMIN ROUTES (CRUD Data VK & User Management)
 // ============================================
-Route::middleware(['auth', 'role:admin'])->group(function () {
+Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
+    // Registrasi role internal hanya boleh dilakukan admin.
+    Route::get('/register/dokter', fn() => view('auth.register-dokter'))->name('register.dokter');
+    Route::post('/register/dokter', [RegisteredUserController::class, 'storeDokter']);
+
+    Route::get('/register/admin', fn() => view('auth.register-admin'))->name('register.admin');
+    Route::post('/register/admin', [RegisteredUserController::class, 'storeAdmin']);
+
+    Route::get('/register/perawat', fn() => view('auth.register-perawat'))->name('register.perawat');
+    Route::post('/register/perawat', [RegisteredUserController::class, 'storePerawat']);
     
     // Data VK Routes (CRUD)
     Route::prefix('data-vk')->group(function () {
@@ -277,7 +341,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 // ============================================
 // LOG ACTIVITY ROUTES (Admin only)
 // ============================================
-Route::middleware(['auth', 'role:admin'])->prefix('logs')->group(function () {
+Route::middleware(['auth', 'verified', 'role:admin'])->prefix('logs')->group(function () {
     Route::get('/', [LogActivityController::class, 'index'])->name('logs.index');
     Route::post('/clear', [LogActivityController::class, 'clear'])->name('logs.clear');
     Route::post('/delete-by-date', [LogActivityController::class, 'deleteByDate'])->name('logs.delete-by-date');

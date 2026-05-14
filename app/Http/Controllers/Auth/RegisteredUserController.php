@@ -7,7 +7,9 @@ use App\Models\User;
 use App\Models\LogAktivitas;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules;
 
 class RegisteredUserController extends Controller
 {
@@ -25,6 +27,40 @@ class RegisteredUserController extends Controller
     }
 
     /**
+     * Register standar dari scaffold Breeze.
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        ]);
+
+        $baseUsername = str($request->email)->before('@')->slug('_')->toString() ?: 'user';
+        $username = $baseUsername;
+        $counter = 1;
+
+        while (User::where('username', $username)->exists()) {
+            $username = $baseUsername.'_'.$counter++;
+        }
+
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'username' => $username,
+            'password' => Hash::make($request->password),
+            'role' => 'pasien',
+        ]);
+
+        event(new Registered($user));
+
+        Auth::login($user);
+
+        return redirect(route('dashboard', absolute: false));
+    }
+
+    /**
      * Register Pasien (Tanpa CAPTCHA + Verifikasi Email)
      */
     public function storePasien(Request $request)
@@ -34,7 +70,7 @@ class RegisteredUserController extends Controller
             'nik' => 'required|string|size:16|unique:users',
             'email' => 'required|string|email|max:255|unique:users',
             'username' => 'required|string|max:255|unique:users',
-            'password' => 'required|string|min:6|confirmed',
+            'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'tanggal_lahir' => 'required|date',
             // 🔥 HAPUS validasi 'captcha'
         ]);
@@ -67,7 +103,7 @@ class RegisteredUserController extends Controller
             'id_dokter' => 'required|string|unique:users',
             'poli' => 'required|string',
             'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:6|confirmed',
+            'password' => ['required', 'confirmed', Rules\Password::defaults()],
             // 🔥 HAPUS validasi 'captcha'
         ]);
 
@@ -96,7 +132,7 @@ class RegisteredUserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'username' => 'required|string|max:255|unique:users',
-            'password' => 'required|string|min:6|confirmed',
+            'password' => ['required', 'confirmed', Rules\Password::defaults()],
             // 🔥 HAPUS validasi 'captcha'
         ]);
 
@@ -123,7 +159,7 @@ class RegisteredUserController extends Controller
             'name' => 'required|string|max:255',
             'id_perawat' => 'required|string|unique:users,id_dokter',
             'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:6|confirmed',
+            'password' => ['required', 'confirmed', Rules\Password::defaults()],
             // 🔥 HAPUS validasi 'captcha'
         ]);
 

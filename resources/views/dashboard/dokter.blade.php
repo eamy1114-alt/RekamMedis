@@ -324,7 +324,7 @@
     <div class="container">
         <div class="sidebar">
             <div class="profile">
-                <img src="https://cdn-icons-png.flaticon.com/512/387/387561.png" alt="Profile">
+                <div aria-hidden="true" style="width:80px;height:80px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:#e0f2f1;border:3px solid #009688;font-size:34px;">👤</div>
                 <h4>dr. {{ auth()->user()->name ?? 'Baladewi' }}</h4>
                 <p>ID: {{ auth()->user()->id_dokter ?? 'DKT001' }}</p>
                 <p>Poli: {{ auth()->user()->poli ?? 'Umum' }}</p>
@@ -422,17 +422,17 @@
                         <div class="action-buttons">
                             @if($hasActiveAccess)
                                 <a href="{{ route('rekam-medis.create', $pasien->id) }}" class="btn btn-green">📝 Buat Rekam Medis</a>
-                                <button class="btn btn-primary" onclick="lihatSemuaRekamMedis({{ $pasien->id }}, '{{ $pasien->nama_lengkap }}')">
+                                <button class="btn btn-primary" onclick='lihatSemuaRekamMedis({{ $pasien->id }}, @json($pasien->nama_lengkap))'>
                                     📋 Lihat Semua Rekam Medis
                                 </button>
                             @elseif($akses && $akses->status == 'pending')
                                 <span class="badge-pending">⏳ Menunggu Persetujuan Pasien</span>
                             @elseif($isExpired)
-                                <button class="btn btn-warning" onclick="mintaAkses({{ $pasien->id }}, '{{ $pasien->nama_lengkap }}')">
+                                <button class="btn btn-warning" onclick='mintaAkses({{ $pasien->id }}, @json($pasien->nama_lengkap))'>
                                     🔑 Minta Akses Lagi (Kedaluwarsa)
                                 </button>
                             @else
-                                <button class="btn btn-blue" onclick="mintaAkses({{ $pasien->id }}, '{{ $pasien->nama_lengkap }}')">
+                                <button class="btn btn-blue" onclick='mintaAkses({{ $pasien->id }}, @json($pasien->nama_lengkap))'>
                                     🔑 Minta Akses Rekam Medis
                                 </button>
                             @endif
@@ -462,6 +462,12 @@
     </div>
 
     <script>
+        function escapeHtml(value) {
+            const div = document.createElement('div');
+            div.textContent = value ?? '';
+            return div.innerHTML;
+        }
+
         function mintaAkses(pasienId, namaPasien) {
             if (!pasienId) {
                 alert('Data pasien tidak valid.');
@@ -493,12 +499,17 @@
             const modalTitle = document.getElementById('semuaModalTitle');
             const modalBody = document.getElementById('semuaModalBody');
             
-            modalTitle.innerHTML = `📋 Semua Riwayat Rekam Medis - ${namaPasien}`;
+            modalTitle.textContent = `📋 Semua Riwayat Rekam Medis - ${namaPasien}`;
             modal.style.display = 'flex';
             modalBody.innerHTML = '<p style="text-align:center; padding:20px;">⏳ Memuat data...</p>';
             
             fetch(`/api/rekam-medis/semua/${pasienId}`)
-                .then(response => response.json())
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Gagal memuat data rekam medis.');
+                    }
+                    return response.json();
+                })
                 .then(data => {
                     if (!data || data.length === 0) {
                         modalBody.innerHTML = '<p style="text-align:center; padding:20px;">📭 Belum ada rekam medis untuk pasien ini.</p>';
@@ -523,25 +534,27 @@
                     `;
                     
                     data.forEach(rm => {
-                        let tanggal = new Date(rm.tanggal_pemeriksaan).toLocaleDateString('id-ID');
+                        let tanggal = rm.tanggal_pemeriksaan
+                            ? new Date(rm.tanggal_pemeriksaan).toLocaleDateString('id-ID')
+                            : '-';
                         
                         let fotoRontgen = '-';
-                        if (rm.foto_rontgen) {
-                            fotoRontgen = `<a href="/storage/${rm.foto_rontgen}" target="_blank" class="btn-link">📷 Lihat</a>`;
+                        if (rm.foto_rontgen_url) {
+                            fotoRontgen = `<a href="${escapeHtml(rm.foto_rontgen_url)}" target="_blank" rel="noopener" class="btn-link">📷 Lihat</a>`;
                         }
                         
                         let hasilLab = '-';
-                        if (rm.hasil_lab) {
-                            hasilLab = `<a href="/storage/${rm.hasil_lab}" target="_blank" class="btn-link">📄 Download</a>`;
+                        if (rm.hasil_lab_url) {
+                            hasilLab = `<a href="${escapeHtml(rm.hasil_lab_url)}" target="_blank" rel="noopener" class="btn-link">📄 Download</a>`;
                         }
                         
                         html += `
                             <tr>
-                                <td>${tanggal}</td>
-                                <td>${rm.diagnosa || '-'}</td>
-                                <td>${rm.obat || '-'}</td>
-                                <td>${rm.rumah_sakit || '-'}</td>
-                                <td>${rm.dokter || '-'}</td>
+                                <td>${escapeHtml(tanggal)}</td>
+                                <td>${escapeHtml(rm.diagnosa || '-')}</td>
+                                <td>${escapeHtml(rm.obat || '-')}</td>
+                                <td>${escapeHtml(rm.rumah_sakit || '-')}</td>
+                                <td>${escapeHtml(rm.dokter || '-')}</td>
                                 <td>${fotoRontgen}</td>
                                 <td>${hasilLab}</td>
                             </tr>

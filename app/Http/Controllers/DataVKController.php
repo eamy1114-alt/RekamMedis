@@ -27,7 +27,10 @@ class DataVKController extends Controller
             $query->where('jenis_tindakan', $request->jenis_tindakan);
         }
         
-        $dataVK = $query->orderBy('tanggal', 'desc')->paginate(20);
+        $dataVK = $query->orderByDesc('tahun')
+            ->orderByDesc('bulan')
+            ->latest('id')
+            ->paginate(20);
         
         // Statistik
         $statistik = [

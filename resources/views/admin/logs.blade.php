@@ -290,7 +290,7 @@
                         <td>{{ $log->ip_address ?? '-' }}</td>
                         <td>
                             @if($log->detail)
-                            <div class="detail-preview" onclick="showDetail('{{ addslashes($log->detail) }}')">
+                            <div class="detail-preview" onclick='showDetail(@json($log->detail))'>
                                 {{ Str::limit($log->detail, 40) }}
                             </div>
                             @else
@@ -400,9 +400,9 @@
         function showDetail(detail) {
             try {
                 let parsed = JSON.parse(detail);
-                document.getElementById('detailContent').innerHTML = JSON.stringify(parsed, null, 2);
+                document.getElementById('detailContent').textContent = JSON.stringify(parsed, null, 2);
             } catch(e) {
-                document.getElementById('detailContent').innerHTML = detail;
+                document.getElementById('detailContent').textContent = detail;
             }
             document.getElementById('detailModal').style.display = 'flex';
         }

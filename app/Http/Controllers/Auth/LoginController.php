@@ -45,6 +45,7 @@ class LoginController extends Controller
         if (Auth::attempt(['username' => $credentials['username'], 'password' => $credentials['password']])) {
             $user = Auth::user();
             if ($user->role === 'pasien') {
+                $request->session()->regenerate();
                 $this->logActivity('Login sebagai pasien');
                 return redirect()->route('dashboard.pasien');
             }
@@ -76,6 +77,7 @@ class LoginController extends Controller
         if ($user && Hash::check($request->password, $user->password)) {
             if ($user->role === 'dokter') {
                 Auth::login($user);
+                $request->session()->regenerate();
                 $this->logActivity('Login sebagai dokter: ' . $user->id_dokter);
                 return redirect()->route('dashboard.dokter');
             }
@@ -104,6 +106,7 @@ class LoginController extends Controller
         if (Auth::attempt(['username' => $credentials['username'], 'password' => $credentials['password']])) {
             $user = Auth::user();
             if ($user->role === 'admin') {
+                $request->session()->regenerate();
                 $this->logActivity('Login sebagai admin');
                 return redirect()->route('dashboard.admin');
             }
@@ -133,6 +136,7 @@ class LoginController extends Controller
         if (Auth::attempt(['username' => $credentials['username'], 'password' => $credentials['password']])) {
             $user = Auth::user();
             if ($user->role === 'perawat') {
+                $request->session()->regenerate();
                 $this->logActivity('Login sebagai perawat');
                 return redirect()->route('dashboard.perawat');
             }

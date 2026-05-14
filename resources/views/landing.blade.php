@@ -120,9 +120,6 @@
                 <button class="dropbtn" onclick="toggleDropdown(this)">Registrasi ▼</button>
                 <div class="dropdown-content">
                     <a href="{{ url('/register/pasien') }}">Pasien</a>
-                    <a href="{{ url('/register/dokter') }}">Dokter</a>
-                    <a href="{{ url('/register/perawat') }}">Perawat</a>
-                    <a href="{{ url('/register/admin') }}">Admin</a>
                 </div>
             </div>
             <div class="dropdown">

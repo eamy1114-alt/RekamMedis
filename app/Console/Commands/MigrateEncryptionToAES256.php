@@ -1,56 +1,58 @@
 <?php
 
-namespace App\Traits;
+namespace App\Console\Commands;
 
-use App\Helpers\AES256Encryption;
+use App\Models\DataVK;
+use App\Models\Pasien;
+use App\Models\RekamMedis;
+use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Model;
 
-trait Encryptable
+class MigrateEncryptionToAES256 extends Command
 {
-    public function setAttribute($key, $value)
-    {
-        if ($this->isEncryptable($key) && $value !== null && !is_numeric($value) && !$this->isAlreadyEncrypted($value)) {
-            try {
-                $value = 'AES:' . AES256Encryption::encrypt((string)$value);
-            } catch (\Exception $e) {
-                // Silent fail
-            }
-        }
-        return parent::setAttribute($key, $value);
-    }
+    protected $signature = 'encryption:migrate-aes256 {--dry-run : Count rows without saving changes}';
 
-    public function getAttribute($key)
-    {
-        $value = parent::getAttribute($key);
-        
-        if ($this->isEncryptable($key) && $value !== null && $this->isAlreadyEncrypted($value)) {
-            try {
-                $value = AES256Encryption::decrypt($value);
-            } catch (\Exception $e) {
-                return $value;
-            }
-        }
-        return $value;
-    }
+    protected $description = 'Re-save encryptable model fields so legacy plaintext values are encrypted.';
 
-    protected function isEncryptable($key)
+    public function handle(): int
     {
-        return isset($this->encryptable) && in_array($key, $this->encryptable);
-    }
-    
-    /**
-     * Cek apakah data sudah terenkripsi (memiliki prefix AES:)
-     */
-    protected function isAlreadyEncrypted($value)
-    {
-        return is_string($value) && str_starts_with($value, 'AES:');
-    }
-    
-    /**
-     * 🔥 TAMBAHKAN METHOD INI 🔥
-     * Mendapatkan daftar field yang dienkripsi
-     */
-    public function getEncryptable()
-    {
-        return $this->encryptable ?? [];
+        $models = [
+            Pasien::class,
+            RekamMedis::class,
+            DataVK::class,
+        ];
+
+        $dryRun = (bool) $this->option('dry-run');
+        $updated = 0;
+
+        foreach ($models as $modelClass) {
+            /** @var Model $model */
+            $model = new $modelClass();
+            $fields = method_exists($model, 'getEncryptable') ? $model->getEncryptable() : [];
+
+            if ($fields === []) {
+                continue;
+            }
+
+            $modelClass::query()->chunkById(100, function ($records) use ($fields, $dryRun, &$updated) {
+                foreach ($records as $record) {
+                    foreach ($fields as $field) {
+                        if ($record->getRawOriginal($field) !== null) {
+                            $record->{$field} = $record->{$field};
+                        }
+                    }
+
+                    if (! $dryRun) {
+                        $record->save();
+                    }
+
+                    $updated++;
+                }
+            });
+        }
+
+        $this->info(($dryRun ? 'Rows that would be processed: ' : 'Rows processed: ').$updated);
+
+        return self::SUCCESS;
     }
 }

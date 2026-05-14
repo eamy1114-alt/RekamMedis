@@ -264,7 +264,7 @@
         <!-- Sidebar -->
         <div class="sidebar">
             <div class="profile-sidebar">
-                <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
+                <div aria-hidden="true" style="width:90px;height:90px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:#e0f2f1;border:3px solid #009688;font-size:38px;">👤</div>
                 <h4>{{ auth()->user()->name ?? 'Administrator' }}</h4>
                 <p>Super Admin</p>
             </div>

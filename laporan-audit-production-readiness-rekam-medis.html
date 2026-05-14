@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Laporan Audit Production Readiness - Rekam Medis Digital</title>
+  <style>
+    @page { size: A4; margin: 18mm; }
+    body { font-family: Arial, sans-serif; color: #1f2937; line-height: 1.45; }
+    h1 { color: #0f766e; font-size: 24px; margin: 0 0 6px; }
+    h2 { color: #115e59; font-size: 16px; margin: 22px 0 8px; border-bottom: 1px solid #99f6e4; padding-bottom: 4px; }
+    h3 { font-size: 13px; margin: 14px 0 6px; }
+    p, li, td, th { font-size: 11px; }
+    .meta { color: #4b5563; margin-bottom: 16px; }
+    .status { display: inline-block; padding: 5px 9px; border-radius: 6px; font-weight: bold; font-size: 11px; }
+    .pass { background: #dcfce7; color: #166534; }
+    .warn { background: #fef3c7; color: #92400e; }
+    table { border-collapse: collapse; width: 100%; margin: 8px 0 14px; }
+    th { background: #0f766e; color: white; text-align: left; }
+    th, td { border: 1px solid #d1d5db; padding: 6px 7px; vertical-align: top; }
+    code { background: #f3f4f6; padding: 1px 3px; border-radius: 3px; }
+    ul { margin: 6px 0 0 18px; padding: 0; }
+    .small { font-size: 10px; color: #4b5563; }
+  </style>
+</head>
+<body>
+  <h1>Laporan Audit Production Readiness</h1>
+  <div class="meta">
+    Sistem: Rekam Medis Digital<br>
+    Tanggal audit: 14 Mei 2026<br>
+    Lokasi project: <code>D:\GABE TEKNO\Rekam-Medis</code>
+  </div>
+
+  <p><span class="status pass">KODE SIAP PRODUCTION</span></p>
+  <p>
+    Audit ulang selesai setelah perbaikan bug, keamanan, dependency, build frontend,
+    automated test, cache-check, dan blackbox testing. Tidak ada blocker kode yang tersisa
+    dari audit lokal. Catatan: file <code>.env</code> aktif di mesin ini masih mode lokal
+    (<code>APP_ENV=local</code>, <code>APP_DEBUG=true</code>), jadi deployment production
+    wajib memakai nilai dari <code>.env.production.example</code>.
+  </p>
+
+  <h2>Ringkasan Perbaikan</h2>
+  <table>
+    <tr><th>Area</th><th>Perbaikan</th></tr>
+    <tr>
+      <td>Autentikasi dan otorisasi</td>
+      <td>Registrasi dokter/perawat/admin dipindah ke area admin terautentikasi dan terverifikasi. Route sensitif ditambah middleware <code>verified</code>. Login role custom melakukan regenerasi session.</td>
+    </tr>
+    <tr>
+      <td>Akses rekam medis</td>
+      <td>Dokter hanya melihat antrian pasien yang ditujukan kepadanya. Pembuatan rekam medis dikunci ke dokter tujuan. Permintaan akses rekam medis dibatasi untuk pasien yang menjadi tanggung jawab dokter atau pernah ditangani.</td>
+    </tr>
+    <tr>
+      <td>File medis</td>
+      <td>Upload rontgen/lab dipindah ke disk private <code>local</code>, nama file dibuat acak UUID, akses file melalui controller berotorisasi, dan route storage private bawaan dinonaktifkan.</td>
+    </tr>
+    <tr>
+      <td>Enkripsi</td>
+      <td>Fallback hardcoded encryption key dihapus. AES-256 sekarang memakai <code>ENCRYPTION_KEY</code> atau <code>APP_KEY</code>. Trait enkripsi tidak lagi silent-fail.</td>
+    </tr>
+    <tr>
+      <td>XSS dan frontend</td>
+      <td>Output dinamis di modal dashboard/log di-escape, link file medis tidak lagi memakai <code>/storage</code>, CDN Flowbite/font pada layout utama dihapus, dan aset dibundel lokal via Vite.</td>
+    </tr>
+    <tr>
+      <td>Dependency</td>
+      <td>Vite diturunkan ke jalur kompatibel Node 20.11, dependency rentan diperbarui, dan npm/composer audit bersih.</td>
+    </tr>
+  </table>
+
+  <h2>Hasil Verifikasi</h2>
+  <table>
+    <tr><th>Pengujian</th><th>Hasil</th></tr>
+    <tr><td>PHP syntax lint</td><td><span class="status pass">PASS</span> Semua file PHP yang diubah tidak memiliki syntax error.</td></tr>
+    <tr><td>Automated test</td><td><span class="status pass">PASS</span> <code>php artisan test</code>: 27 test lulus, 69 assertion.</td></tr>
+    <tr><td>Frontend build</td><td><span class="status pass">PASS</span> <code>npm run build</code> sukses dengan Vite 6.4.2.</td></tr>
+    <tr><td>NPM audit</td><td><span class="status pass">PASS</span> 0 vulnerability pada level moderate ke atas.</td></tr>
+    <tr><td>Composer audit</td><td><span class="status pass">PASS</span> Tidak ada security advisory.</td></tr>
+    <tr><td>Migration status</td><td><span class="status pass">PASS</span> Semua migration project terdeteksi sudah ran.</td></tr>
+    <tr><td>Route/config/view cache</td><td><span class="status pass">PASS</span> <code>route:cache</code>, <code>config:cache</code>, dan <code>view:cache</code> berhasil dijalankan.</td></tr>
+  </table>
+
+  <h2>Blackbox Testing</h2>
+  <table>
+    <tr><th>Endpoint</th><th>Ekspektasi</th><th>Hasil</th></tr>
+    <tr><td><code>GET /</code></td><td>Landing page tampil</td><td>200, security header aktif</td></tr>
+    <tr><td><code>GET /home</code></td><td>Landing page tampil</td><td>200, security header aktif</td></tr>
+    <tr><td><code>GET /login</code></td><td>Halaman pilihan login tampil</td><td>200, security header aktif</td></tr>
+    <tr><td><code>GET /login/pasien</code></td><td>Halaman login pasien tampil</td><td>200, security header aktif</td></tr>
+    <tr><td><code>GET /captcha</code></td><td>Captcha tampil</td><td>200, security header aktif</td></tr>
+    <tr><td><code>GET /api/pasiens</code> sebagai guest</td><td>Ditolak</td><td>302 ke <code>/login</code></td></tr>
+    <tr><td><code>GET /register/admin</code> sebagai guest</td><td>Ditolak</td><td>302 ke <code>/login</code></td></tr>
+    <tr><td><code>GET /rekam-medis/1/file/foto_rontgen</code> sebagai guest</td><td>Ditolak</td><td>302 ke <code>/login</code></td></tr>
+    <tr><td><code>GET /logout</code></td><td>Method tidak diizinkan</td><td>405</td></tr>
+    <tr><td><code>POST /login</code> tanpa CSRF</td><td>Ditolak CSRF</td><td>419</td></tr>
+  </table>
+
+  <h2>Catatan Production</h2>
+  <p><span class="status warn">WAJIB SAAT DEPLOY</span></p>
+  <ul>
+    <li>Gunakan <code>.env.production.example</code> sebagai acuan: <code>APP_ENV=production</code>, <code>APP_DEBUG=false</code>, <code>APP_URL=https://domain</code>, <code>SESSION_ENCRYPT=true</code>, dan <code>SESSION_SECURE_COOKIE=true</code>.</li>
+    <li>Jalankan server web dengan document root ke folder <code>public</code>, aktifkan HTTPS, dan nonaktifkan directory listing.</li>
+    <li>Backup database sebelum migrasi data lama, lalu jalankan <code>php artisan encryption:migrate-aes256 --dry-run</code> dan lanjut tanpa <code>--dry-run</code> bila jumlah data sudah sesuai.</li>
+    <li>Jalankan deployment command: <code>composer install --no-dev --optimize-autoloader</code>, <code>npm ci</code>, <code>npm run build</code>, <code>php artisan migrate --force</code>, <code>php artisan config:cache</code>, <code>php artisan route:cache</code>, <code>php artisan view:cache</code>.</li>
+    <li>Siapkan backup database terjadwal, monitoring log, SMTP production, queue worker, dan cron scheduler Laravel bila fitur antrian/scheduler dipakai.</li>
+  </ul>
+
+  <h2>Kesimpulan</h2>
+  <p>
+    Dari sisi kode aplikasi, dependency, build, test, otorisasi, penyimpanan file medis,
+    dan blackbox lokal, sistem sudah siap masuk tahap production. Sisa pekerjaan berada
+    pada konfigurasi deployment/infrastruktur, bukan bug kode aplikasi.
+  </p>
+
+  <p class="small">Laporan ini dibuat otomatis dari audit lokal project pada 14 Mei 2026.</p>
+</body>
+</html>

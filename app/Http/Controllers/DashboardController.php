@@ -27,7 +27,10 @@ class DashboardController extends Controller
         $totalLogs = LogAktivitas::count();
         
         $recentDataVK = DataVK::latest()->limit(10)->get();
-        $dataVK = DataVK::orderBy('tanggal', 'desc')->paginate(20);
+        $dataVK = DataVK::orderByDesc('tahun')
+            ->orderByDesc('bulan')
+            ->latest('id')
+            ->paginate(20);
         $users = User::orderBy('created_at', 'desc')->paginate(20);
         $logs = LogAktivitas::with('user')->orderBy('created_at', 'desc')->paginate(30);
         
@@ -44,10 +47,12 @@ class DashboardController extends Controller
      */
     public function dokter()
     {
-        // 🔥 PERUBAHAN: Hanya tampilkan pasien dengan status 'diproses'
-        $antrianPasien = Pasien::where('status', 'diproses')->get();
+        // Hanya tampilkan pasien yang memang ditujukan ke dokter yang login.
+        $antrianPasien = Pasien::where('status', 'diproses')
+            ->where('dokter_id', auth()->id())
+            ->get();
         
-        $totalPasien = Pasien::count();
+        $totalPasien = Pasien::where('dokter_id', auth()->id())->count();
         $totalRekamMedis = RekamMedis::where('dokter_id', auth()->id())->count();
         $rekamMedisTerbaru = RekamMedis::where('dokter_id', auth()->id())
             ->latest()
@@ -79,16 +84,14 @@ class DashboardController extends Controller
 
     /**
      * Dashboard Pasien
-     * Mencari data pasien berdasarkan user_id atau nama lengkap
+     * Mencari data pasien berdasarkan relasi akun yang eksplisit.
      */
     public function pasien()
     {
         $user = auth()->user();
         
-        // Cari data pasien berdasarkan user_id ATAU nama lengkap
-        $dataPasien = Pasien::where('user_id', $user->id)
-            ->orWhere('nama_lengkap', $user->name)
-            ->first();
+        // Nama lengkap dienkripsi, jadi relasi pasien harus memakai user_id.
+        $dataPasien = Pasien::where('user_id', $user->id)->first();
         
         $rekamMedis = [];
         if ($dataPasien) {
@@ -99,14 +102,17 @@ class DashboardController extends Controller
         }
         
         // Akses requests untuk pasien (permintaan dari dokter)
-        $aksesRequests = AksesRekamMedis::where('pasien_id', $user->id)
+        $aksesRequests = AksesRekamMedis::when($dataPasien, function ($query) use ($dataPasien) {
+                $query->where('pasien_id', $dataPasien->id);
+            }, function ($query) {
+                $query->whereKey(-1);
+            })
             ->where('status', 'pending')
             ->with('dokter')
             ->get();
         
         // Riwayat keluhan pasien
         $riwayatKeluhan = Pasien::where('user_id', $user->id)
-            ->orWhere('nama_lengkap', $user->name)
             ->latest()
             ->get();
         

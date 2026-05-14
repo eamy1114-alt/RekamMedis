@@ -493,7 +493,7 @@
         <!-- Sidebar -->
         <div class="sidebar">
             <div class="profile">
-                <img src="https://cdn-icons-png.flaticon.com/512/847/847969.png" alt="Profile">
+                <div aria-hidden="true" style="width:80px;height:80px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:#e0f2f1;border:3px solid #009688;font-size:34px;">👤</div>
                 <h4>{{ auth()->user()->name ?? 'Perawat' }}</h4>
                 <p>{{ auth()->user()->id_dokter ?? '-' }}</p>
             </div>
@@ -523,10 +523,12 @@
 
         function escapeHtml(text) {
             if (!text) return '';
-            return String(text).replace(/[&<>]/g, function(m) {
+            return String(text).replace(/[&<>"']/g, function(m) {
                 if (m === '&') return '&amp;';
                 if (m === '<') return '&lt;';
                 if (m === '>') return '&gt;';
+                if (m === '"') return '&quot;';
+                if (m === "'") return '&#039;';
                 return m;
             });
         }
@@ -616,18 +618,18 @@
                         <tr>
                             <td>${tanggal}<br><small>${waktu}</small></td>
                             <td><strong>${escapeHtml(p.nama_lengkap)}</strong><br><small>${p.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan'}</small></td>
-                            <td>${p.usia} tahun</td>
+                            <td>${escapeHtml(p.usia)} tahun</td>
                             <td title="${escapeHtml(p.keluhan || '')}">${escapeHtml(p.keluhan ? p.keluhan.substring(0, 60) + '...' : '-')}</td>
                             <td><span class="status-badge ${statusClass}">${statusText}</span></td>
                             <td class="action-buttons">
-                                <button class="btn btn-warning btn-sm" onclick="updateStatus(${p.id}, '${p.status}')">Proses</button>
-                                <button class="btn btn-info btn-sm" onclick="editDataMedis(${p.id})">Edit Medis</button>
-                                <a href="/pasien/${p.id}/edit-keluhan" class="btn btn-purple btn-sm">Edit Keluhan</a>
-                                <button class="btn btn-primary btn-sm" onclick="lihatDetail(${p.id})">Detail</button>
+                                <button class="btn btn-warning btn-sm" onclick="updateStatus(${Number(p.id)}, '${p.status}')">Proses</button>
+                                <button class="btn btn-info btn-sm" onclick="editDataMedis(${Number(p.id)})">Edit Medis</button>
+                                <a href="/pasien/${Number(p.id)}/edit-keluhan" class="btn btn-purple btn-sm">Edit Keluhan</a>
+                                <button class="btn btn-primary btn-sm" onclick="lihatDetail(${Number(p.id)})">Detail</button>
                     `;
                     
                     if (p.status === 'menunggu') {
-                        html += `<button class="btn btn-secondary btn-sm" onclick="kirimKeDokter(${p.id})">Kirim ke Dokter</button>`;
+                        html += `<button class="btn btn-secondary btn-sm" onclick="kirimKeDokter(${Number(p.id)})">Kirim ke Dokter</button>`;
                     }
                     
                     html += `</td></tr>`;
@@ -654,8 +656,15 @@
                     },
                     body: JSON.stringify({ status: newStatus })
                 })
-                .then(response => response.json())
-                .then(data => { if (data.success) loadData(); });
+                .then(async response => {
+                    const data = await response.json();
+                    if (!response.ok) {
+                        throw new Error(data.message || 'Gagal mengubah status pasien.');
+                    }
+                    return data;
+                })
+                .then(data => { if (data.success) loadData(); })
+                .catch(error => alert(error.message));
             }
         }
 
@@ -714,17 +723,17 @@
                                 </div>
                                 <div class="form-group">
                                     <label>Suhu Tubuh (°C)</label>
-                                    <input type="number" id="edit_suhu" step="0.1" value="${data.suhu || ''}" placeholder="36.5">
+                                    <input type="number" id="edit_suhu" step="0.1" value="${escapeHtml(data.suhu || '')}" placeholder="36.5">
                                 </div>
                             </div>
                             <div class="form-row">
                                 <div class="form-group">
                                     <label>Berat Badan (kg)</label>
-                                    <input type="number" id="edit_berat_badan" step="0.1" value="${data.berat_badan || ''}" placeholder="65">
+                                    <input type="number" id="edit_berat_badan" step="0.1" value="${escapeHtml(data.berat_badan || '')}" placeholder="65">
                                 </div>
                                 <div class="form-group">
                                     <label>Tinggi Badan (cm)</label>
-                                    <input type="number" id="edit_tinggi_badan" value="${data.tinggi_badan || ''}" placeholder="165">
+                                    <input type="number" id="edit_tinggi_badan" value="${escapeHtml(data.tinggi_badan || '')}" placeholder="165">
                                 </div>
                             </div>
                             <div class="form-group">
@@ -794,19 +803,19 @@
                                 <div class="section-title">📋 Data Diri</div>
                                 <div class="info-row"><div class="info-label">Nama:</div><div class="info-value">${escapeHtml(data.nama_lengkap)}</div></div>
                                 <div class="info-row"><div class="info-label">Jenis Kelamin:</div><div class="info-value">${data.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan'}</div></div>
-                                <div class="info-row"><div class="info-label">Usia:</div><div class="info-value">${data.usia} tahun</div></div>
-                                <div class="info-row"><div class="info-label">No. Telepon:</div><div class="info-value">${data.no_telp || '-'}</div></div>
+                                <div class="info-row"><div class="info-label">Usia:</div><div class="info-value">${escapeHtml(data.usia || '-')} tahun</div></div>
+                                <div class="info-row"><div class="info-label">No. Telepon:</div><div class="info-value">${escapeHtml(data.no_telp || '-')}</div></div>
                                 <div class="info-row"><div class="info-label">Alamat:</div><div class="info-value">${escapeHtml(data.alamat || '-')}</div></div>
                                 <div class="section-title">🩺 Data Pemeriksaan</div>
-                                <div class="info-row"><div class="info-label">Tekanan Darah:</div><div class="info-value">${data.tekanan_darah || '-'}</div></div>
-                                <div class="info-row"><div class="info-label">Suhu:</div><div class="info-value">${data.suhu || '-'} °C</div></div>
-                                <div class="info-row"><div class="info-label">Berat Badan:</div><div class="info-value">${data.berat_badan || '-'} kg</div></div>
-                                <div class="info-row"><div class="info-label">Tinggi Badan:</div><div class="info-value">${data.tinggi_badan || '-'} cm</div></div>
+                                <div class="info-row"><div class="info-label">Tekanan Darah:</div><div class="info-value">${escapeHtml(data.tekanan_darah || '-')}</div></div>
+                                <div class="info-row"><div class="info-label">Suhu:</div><div class="info-value">${escapeHtml(data.suhu || '-')} °C</div></div>
+                                <div class="info-row"><div class="info-label">Berat Badan:</div><div class="info-value">${escapeHtml(data.berat_badan || '-')} kg</div></div>
+                                <div class="info-row"><div class="info-label">Tinggi Badan:</div><div class="info-value">${escapeHtml(data.tinggi_badan || '-')} cm</div></div>
                                 <div class="section-title">📝 Keluhan & Catatan</div>
                                 <div class="info-row"><div class="info-label">Keluhan:</div><div class="info-value"><pre style="white-space:pre-wrap; margin:0;">${escapeHtml(data.keluhan || '-')}</pre></div></div>
                                 <div class="info-row"><div class="info-label">Catatan Perawat:</div><div class="info-value">${escapeHtml(data.catatan_perawat || '-')}</div></div>
-                                <div class="info-row"><div class="info-label">Status:</div><div class="info-value">${data.status}</div></div>
-                                <div class="info-row"><div class="info-label">Dokter:</div><div class="info-value">${data.dokter || '-'}</div></div>
+                                <div class="info-row"><div class="info-label">Status:</div><div class="info-value">${escapeHtml(data.status || '-')}</div></div>
+                                <div class="info-row"><div class="info-label">Dokter:</div><div class="info-value">${escapeHtml(data.dokter || '-')}</div></div>
                                 <div style="margin-top:20px; text-align:right;">
                                     <button class="btn btn-secondary" onclick="closeModal('detailModal')">Tutup</button>
                                 </div>
@@ -828,11 +837,10 @@
             // Buat dropdown dokter
             let dokterOptions = '<option value="">-- Pilih Dokter Tujuan --</option>';
             
-            // Data dokter dari server (hardcoded sementara, nanti dari API)
-            dokterOptions += `
-                <option value="3">dr. Baladewi (Umum)</option>
-                <option value="2">dr. Eka (Anak)</option>
-            `;
+            dokterOptions += daftarDokter.map(dokter => {
+                const poli = dokter.poli ? `Poli ${escapeHtml(dokter.poli)}` : 'Poli Umum';
+                return `<option value="${escapeHtml(dokter.id)}">dr. ${escapeHtml(dokter.name)} (${poli})</option>`;
+            }).join('');
             
             document.getElementById("contentArea").innerHTML = `
                 <div class="form-card">
@@ -872,8 +880,7 @@
                                 <label>Pilih Dokter Tujuan *</label>
                                 <select name="dokter_id" required>
                                     <option value="">-- Pilih Dokter --</option>
-                                    <option value="3">dr. Baladewi (Poli Umum)</option>
-                                    <option value="2">dr. Eka (Poli Anak)</option>
+                                    ${dokterOptions}
                                 </select>
                             </div>
                         </div>

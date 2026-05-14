@@ -13,8 +13,16 @@ class AES256Encryption
     private static function getKey()
     {
         if (!self::$key) {
-            // Ambil kunci dari .env
-            $key = env('ENCRYPTION_KEY', 'rekammedis2025superaessecretkey32');
+            $key = env('ENCRYPTION_KEY') ?: config('app.key');
+
+            if (str_starts_with((string) $key, 'base64:')) {
+                $decoded = base64_decode(substr((string) $key, 7), true);
+                $key = $decoded !== false ? $decoded : $key;
+            }
+
+            if (blank($key)) {
+                throw new \RuntimeException('ENCRYPTION_KEY or APP_KEY must be configured.');
+            }
             
             // Pastikan panjang kunci 32 byte (256 bit)
             self::$key = substr(hash('sha256', $key, true), 0, 32);
@@ -30,20 +38,17 @@ class AES256Encryption
         if ($plaintext === null || $plaintext === '') {
             return $plaintext;
         }
-        
-        try {
-            $key = self::getKey();
-            $iv = random_bytes(16); // 16 byte IV untuk AES-256-CBC
-            
-            $encrypted = openssl_encrypt($plaintext, self::$cipher, $key, OPENSSL_RAW_DATA, $iv);
-            
-            // Gabungkan IV + encrypted data, lalu encode ke base64
-            $combined = $iv . $encrypted;
-            return base64_encode($combined);
-        } catch (\Exception $e) {
-            // Jika enkripsi gagal, kembalikan data asli
-            return $plaintext;
+
+        $key = self::getKey();
+        $iv = random_bytes(16); // 16 byte IV untuk AES-256-CBC
+        $encrypted = openssl_encrypt((string) $plaintext, self::$cipher, $key, OPENSSL_RAW_DATA, $iv);
+
+        if ($encrypted === false) {
+            throw new \RuntimeException('Unable to encrypt data.');
         }
+
+        // Gabungkan IV + encrypted data, lalu encode ke base64
+        return base64_encode($iv . $encrypted);
     }
     
     /**
@@ -72,6 +77,7 @@ class AES256Encryption
                     }
                 }
             }
+
             return $ciphertext;
         }
         

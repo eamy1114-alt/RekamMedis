@@ -142,12 +142,12 @@
 
         @if($rm->foto_rontgen)
         <div class="info"><strong>Foto Rontgen:</strong></div>
-        <a href="{{ Storage::url($rm->foto_rontgen) }}" target="_blank" class="btn-view">📷 Lihat Rontgen</a>
+        <a href="{{ route('rekam-medis.file', [$rm->id, 'foto_rontgen']) }}" target="_blank" class="btn-view">📷 Lihat Rontgen</a>
         @endif
 
         @if($rm->hasil_lab)
         <div class="info"><strong>Hasil Lab:</strong></div>
-        <a href="{{ Storage::url($rm->hasil_lab) }}" target="_blank" class="btn-download">📄 Download Hasil Lab (PDF)</a>
+        <a href="{{ route('rekam-medis.file', [$rm->id, 'hasil_lab']) }}" target="_blank" class="btn-download">📄 Download Hasil Lab (PDF)</a>
         @endif
     </div>
     @endforeach

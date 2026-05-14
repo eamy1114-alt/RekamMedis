@@ -9,6 +9,12 @@ class RoleMiddleware
 {
     public function handle(Request $request, Closure $next, ...$roles)
     {
+        $roles = collect($roles)
+            ->flatMap(fn ($role) => explode(',', $role))
+            ->map(fn ($role) => trim($role))
+            ->filter()
+            ->all();
+
         if (!auth()->check()) {
             return redirect()->route('home');
         }

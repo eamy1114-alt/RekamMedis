@@ -25,7 +25,16 @@ class PasienController extends Controller
             'catatan_perawat' => 'nullable|string',
             'no_telp' => 'nullable|string',
             'alamat' => 'nullable|string',
+            'dokter_id' => 'nullable|exists:users,id',
         ]);
+
+        if (! empty($validated['dokter_id'])) {
+            $dokterValid = \App\Models\User::whereKey($validated['dokter_id'])
+                ->where('role', 'dokter')
+                ->exists();
+
+            abort_unless($dokterValid, 422, 'Dokter tujuan tidak valid.');
+        }
         
         $validated['perawat_id'] = auth()->id();
         $validated['status'] = 'menunggu';
@@ -70,8 +79,24 @@ class PasienController extends Controller
     // Update status pasien
     public function updateStatus(Request $request, $id)
     {
+        $request->validate([
+            'status' => 'required|in:menunggu,diproses,selesai',
+        ]);
+
         $pasien = Pasien::findOrFail($id);
         $oldStatus = $pasien->status;
+
+        if ($request->status === 'diproses' && ! $pasien->dokter_id) {
+            if (request()->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Pilih dokter tujuan sebelum memproses pasien.',
+                ], 422);
+            }
+
+            return back()->withErrors(['dokter_id' => 'Pilih dokter tujuan sebelum memproses pasien.']);
+        }
+
         $pasien->update(['status' => $request->status]);
         
         $this->logActivity('Mengupdate status pasien ' . $pasien->nama_lengkap . ' dari ' . $oldStatus . ' menjadi ' . $request->status);
@@ -159,6 +184,10 @@ class PasienController extends Controller
         // Hanya bisa dikirim jika status masih 'menunggu'
         if ($pasien->status !== 'menunggu') {
             return response()->json(['success' => false, 'message' => 'Pasien sudah dikirim ke dokter sebelumnya.'], 400);
+        }
+
+        if (! $pasien->dokter_id) {
+            return response()->json(['success' => false, 'message' => 'Pilih dokter tujuan sebelum mengirim pasien.'], 422);
         }
         
         $pasien->update(['status' => 'diproses']);

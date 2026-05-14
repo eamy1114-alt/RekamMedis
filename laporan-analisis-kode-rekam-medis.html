@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Analisis Kode - Rekam Medis Digital</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 18mm 14mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #16302b;
+            background: #ffffff;
+            line-height: 1.48;
+            font-size: 12px;
+        }
+
+        h1, h2, h3 {
+            margin: 0;
+            line-height: 1.25;
+            color: #07594f;
+        }
+
+        h1 {
+            font-size: 29px;
+            letter-spacing: 0;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin-top: 26px;
+            padding-bottom: 7px;
+            border-bottom: 1px solid #b9d8d2;
+            break-after: avoid;
+        }
+
+        h3 {
+            font-size: 14px;
+            margin-top: 17px;
+            break-after: avoid;
+        }
+
+        p {
+            margin: 7px 0;
+        }
+
+        ul, ol {
+            margin: 7px 0 7px 20px;
+            padding: 0;
+        }
+
+        li {
+            margin: 3px 0;
+        }
+
+        code {
+            font-family: Consolas, "Courier New", monospace;
+            background: #eef7f4;
+            color: #004c43;
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-size: 11px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 9px 0 14px;
+            break-inside: avoid;
+        }
+
+        th, td {
+            border: 1px solid #cfe2de;
+            padding: 7px 8px;
+            vertical-align: top;
+            text-align: left;
+        }
+
+        th {
+            background: #e5f3ef;
+            color: #06483f;
+            font-weight: 700;
+        }
+
+        .cover {
+            min-height: 235mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 10mm 6mm;
+            background:
+                linear-gradient(135deg, rgba(0,150,136,.13), rgba(76,175,80,.08)),
+                #ffffff;
+            border: 1px solid #d8ebe6;
+        }
+
+        .cover-kicker {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #0b766a;
+            font-weight: 700;
+            margin-bottom: 13px;
+        }
+
+        .cover-subtitle {
+            font-size: 15px;
+            max-width: 640px;
+            color: #33534e;
+            margin-top: 14px;
+        }
+
+        .meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 30px;
+            max-width: 650px;
+        }
+
+        .meta-card {
+            border: 1px solid #cfe2de;
+            background: #ffffff;
+            padding: 11px 12px;
+            border-radius: 8px;
+        }
+
+        .meta-card strong {
+            display: block;
+            color: #07594f;
+            margin-bottom: 3px;
+        }
+
+        .page-break {
+            page-break-before: always;
+        }
+
+        .callout {
+            border-left: 4px solid #009688;
+            background: #eef9f6;
+            padding: 10px 12px;
+            margin: 12px 0;
+            break-inside: avoid;
+        }
+
+        .warning {
+            border-left-color: #d48b00;
+            background: #fff8e7;
+        }
+
+        .danger {
+            border-left-color: #c0392b;
+            background: #fff1ef;
+        }
+
+        .ok {
+            border-left-color: #2e7d32;
+            background: #f0f8f0;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .small {
+            font-size: 10.7px;
+            color: #4e6460;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 6px;
+            margin: 1px 2px 1px 0;
+            border-radius: 999px;
+            background: #dff1ed;
+            color: #07594f;
+            font-weight: 600;
+            font-size: 10px;
+        }
+
+        .toc {
+            columns: 2;
+            column-gap: 26px;
+        }
+
+        .toc div {
+            break-inside: avoid;
+            margin-bottom: 5px;
+        }
+
+        .footer-note {
+            margin-top: 24px;
+            padding-top: 10px;
+            border-top: 1px solid #d8ebe6;
+            color: #5c706b;
+            font-size: 10.5px;
+        }
+    </style>
+</head>
+<body>
+    <section class="cover">
+        <div class="cover-kicker">Laporan Analisis Kode Project</div>
+        <h1>Rekam Medis Digital</h1>
+        <p class="cover-subtitle">
+            Analisis struktur, cara kerja, alur fitur, model data, keamanan, frontend, testing,
+            serta catatan risiko dari project Laravel di workspace <code>D:\GABE TEKNO\Rekam-Medis</code>.
+        </p>
+        <div class="meta">
+            <div class="meta-card">
+                <strong>Tanggal analisis</strong>
+                14 Mei 2026, zona waktu Asia/Jakarta
+            </div>
+            <div class="meta-card">
+                <strong>Ruang lingkup</strong>
+                158 file project, termasuk 132 file PHP dan 53 Blade view
+            </div>
+            <div class="meta-card">
+                <strong>Stack utama</strong>
+                Laravel, Blade, Tailwind/Vite, Alpine.js, Flowbite, AES-256-CBC helper
+            </div>
+            <div class="meta-card">
+                <strong>Batasan</strong>
+                Nilai rahasia pada <code>.env</code> tidak disalin ke laporan
+            </div>
+        </div>
+    </section>
+
+    <section class="page-break">
+        <h2>Daftar Isi</h2>
+        <div class="toc">
+            <div>1. Ringkasan eksekutif</div>
+            <div>2. Metodologi pemeriksaan</div>
+            <div>3. Stack dan konfigurasi</div>
+            <div>4. Struktur folder</div>
+            <div>5. Cara kerja aplikasi</div>
+            <div>6. Routing dan middleware</div>
+            <div>7. Model data dan relasi</div>
+            <div>8. Alur fitur per peran</div>
+            <div>9. Enkripsi, autentikasi, dan audit log</div>
+            <div>10. Frontend dan Blade view</div>
+            <div>11. Testing dan kondisi runtime</div>
+            <div>12. Temuan risiko</div>
+            <div>13. Rekomendasi prioritas</div>
+            <div>14. Lampiran file penting</div>
+        </div>
+
+        <h2>1. Ringkasan Eksekutif</h2>
+        <p>
+            Project ini adalah aplikasi web rekam medis berbasis Laravel dengan empat peran utama:
+            <strong>admin</strong>, <strong>dokter</strong>, <strong>perawat</strong>, dan
+            <strong>pasien</strong>. Aplikasi menangani pendaftaran/login multi-peran, input data pasien,
+            pengiriman antrian dari perawat ke dokter, pembuatan rekam medis oleh dokter, konsultasi/keluhan
+            online oleh pasien, permintaan akses rekam medis antar dokter-pasien, manajemen data VK, dan log aktivitas.
+        </p>
+        <div class="callout ok">
+            <strong>Kesimpulan umum:</strong> struktur domain aplikasi sudah jelas dan fitur utamanya cukup lengkap.
+            Kode memakai Eloquent model, route terproteksi middleware role, enkripsi field sensitif, dan audit log.
+            Namun ada beberapa bug logika dan inkonsistensi lama/baru yang perlu dibereskan sebelum dipakai serius.
+        </div>
+        <p>
+            Bagian paling penting untuk diperbaiki adalah alur akses rekam medis. Tabel <code>akses_rekam_medis</code>
+            memakai <code>pasien_id</code> dari tabel <code>pasiens</code>, tetapi beberapa controller/view masih
+            memperlakukannya sebagai ID user pasien. Ini dapat membuat permintaan akses tidak muncul, akses disetujui
+            tidak dapat dibuka, atau otorisasi dokter gagal.
+        </p>
+
+        <h2>2. Metodologi Pemeriksaan</h2>
+        <ul>
+            <li>Menginventarisasi file dengan <code>rg --files</code> dan membaca file inti pada <code>app</code>, <code>routes</code>, <code>database</code>, <code>resources</code>, dan konfigurasi root.</li>
+            <li>Membaca <code>.env.example</code> dan hanya daftar nama key dari <code>.env</code>, tanpa mengambil nilai rahasia.</li>
+            <li>Menjalankan validasi statis: <code>composer validate --strict</code> dan <code>php -l</code> untuk file PHP pada folder utama.</li>
+            <li>Membandingkan route, controller, model, migration, dan view untuk memahami alur kerja dan titik risiko.</li>
+        </ul>
+        <div class="callout warning">
+            Verifikasi runtime penuh belum dilakukan karena <code>vendor</code> dan <code>node_modules</code> belum ada,
+            serta PHP CLI lokal adalah 8.0.30 sementara project meminta <code>php ^8.3</code>.
+        </div>
+    </section>
+
+    <section class="page-break">
+        <h2>3. Stack dan Konfigurasi</h2>
+        <table>
+            <thead>
+                <tr><th>Area</th><th>Detail</th><th>File rujukan</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Backend</td>
+                    <td>Laravel project skeleton dengan dependency <code>laravel/framework ^13.0</code>, <code>laravel/breeze ^2.4</code>, <code>gregwar/captcha ^1.3</code>, dan <code>laravel/tinker ^3.0</code>.</td>
+                    <td><code>composer.json</code></td>
+                </tr>
+                <tr>
+                    <td>PHP</td>
+                    <td>Project meminta <code>php ^8.3</code>. Lingkungan yang terdeteksi: PHP 8.0.30, sehingga install/test bisa gagal sampai PHP diupgrade.</td>
+                    <td><code>composer.json</code></td>
+                </tr>
+                <tr>
+                    <td>Frontend</td>
+                    <td>Vite, Tailwind CSS, Alpine.js, Flowbite. Aset utama masuk dari <code>resources/css/app.css</code> dan <code>resources/js/app.js</code>.</td>
+                    <td><code>package.json</code>, <code>vite.config.js</code>, <code>tailwind.config.js</code></td>
+                </tr>
+                <tr>
+                    <td>Database</td>
+                    <td>Default contoh memakai SQLite, tetapi <code>.env</code> lokal berisi key DB host/user/password. Nilai aktual tidak dibaca ke laporan.</td>
+                    <td><code>.env.example</code>, <code>config/database.php</code></td>
+                </tr>
+                <tr>
+                    <td>Session/queue/cache</td>
+                    <td>Contoh memakai driver database untuk session, queue, dan cache.</td>
+                    <td><code>.env.example</code>, migrations session/cache/jobs</td>
+                </tr>
+                <tr>
+                    <td>Email</td>
+                    <td>User mengimplementasikan <code>MustVerifyEmail</code>, dan route verifikasi email aktif di <code>web.php</code>.</td>
+                    <td><code>app/Models/User.php</code>, <code>routes/web.php</code></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>4. Struktur Folder</h2>
+        <table>
+            <thead>
+                <tr><th>Folder/File</th><th>Peran</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>app/Http/Controllers</code></td><td>Logika fitur: dashboard, pasien, rekam medis, akses, keluhan, data VK, user, log, dan auth.</td></tr>
+                <tr><td><code>app/Models</code></td><td>Eloquent model untuk <code>User</code>, <code>Pasien</code>, <code>RekamMedis</code>, <code>AksesRekamMedis</code>, <code>DataVK</code>, dan <code>LogAktivitas</code>.</td></tr>
+                <tr><td><code>app/Traits</code></td><td><code>Encryptable</code> untuk enkripsi field model dan <code>LogsActivity</code> untuk audit log.</td></tr>
+                <tr><td><code>app/Helpers</code></td><td>Helper enkripsi AES-256-CBC dan captcha.</td></tr>
+                <tr><td><code>routes/web.php</code></td><td>Pusat route aktif aplikasi, termasuk route yang diberi prefix <code>/api</code> tetapi tetap berada pada web middleware.</td></tr>
+                <tr><td><code>database/migrations</code></td><td>Skema tabel domain, session, cache, queue, password reset.</td></tr>
+                <tr><td><code>resources/views</code></td><td>Blade view dashboard, auth, data pasien, rekam medis, keluhan, data VK, log, layout, dan komponen Breeze.</td></tr>
+                <tr><td><code>tests</code></td><td>Test bawaan Breeze/Laravel, belum banyak menutup fitur custom rekam medis.</td></tr>
+            </tbody>
+        </table>
+
+        <h2>5. Cara Kerja Aplikasi</h2>
+        <p>
+            Aplikasi dimulai dari <code>/</code> yang mengarah ke <code>/home</code>. Jika user belum login, aplikasi
+            menampilkan landing page. Jika sudah login, user diarahkan ke dashboard sesuai role:
+            <code>dashboard.admin</code>, <code>dashboard.dokter</code>, <code>dashboard.perawat</code>, atau
+            <code>dashboard.pasien</code>.
+        </p>
+        <p>
+            Login dipisah per role. Pasien, admin, dan perawat login dengan username/password; dokter login dengan
+            <code>id_dokter</code>/password. Semua login custom memakai captcha dari <code>Gregwar\Captcha</code>.
+            Setelah autentikasi, dashboard role dilindungi kombinasi middleware <code>auth</code>, <code>verified</code>,
+            dan <code>role:...</code>.
+        </p>
+        <h3>Alur inti rekam medis</h3>
+        <ol>
+            <li>Pasien membuat keluhan online atau perawat membuat data pasien langsung.</li>
+            <li>Data pasien berstatus <code>menunggu</code>.</li>
+            <li>Perawat melengkapi data medis awal dan mengirim pasien ke dokter, status menjadi <code>diproses</code>.</li>
+            <li>Dokter meminta akses rekam medis pasien bila perlu melihat riwayat sebelumnya.</li>
+            <li>Pasien menyetujui atau menolak permintaan akses. Jika disetujui, akses aktif 30 menit.</li>
+            <li>Dokter membuat rekam medis baru. Setelah tersimpan, status pasien menjadi <code>selesai</code>.</li>
+            <li>Pasien dapat melihat rekam medis miliknya sendiri.</li>
+        </ol>
+    </section>
+
+    <section class="page-break">
+        <h2>6. Routing dan Middleware</h2>
+        <p>
+            Route aktif berada di <code>routes/web.php</code>. <code>bootstrap/app.php</code> mendaftarkan route web,
+            console, dan health check, serta alias middleware <code>role</code> ke <code>RoleMiddleware</code>.
+            <code>routes/api.php</code> ada, tetapi pendaftarannya dikomentari, sehingga route API bawaan Sanctum
+            tidak aktif dari bootstrap saat ini.
+        </p>
+        <table>
+            <thead>
+                <tr><th>Kelompok route</th><th>Proteksi</th><th>Fungsi</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Home dan login chooser</td><td>Publik/guest</td><td><code>/</code>, <code>/home</code>, <code>/login</code>.</td></tr>
+                <tr><td>Captcha</td><td>Publik</td><td><code>/captcha</code> menghasilkan gambar captcha dan menyimpan phrase ke session.</td></tr>
+                <tr><td>Auth custom</td><td><code>guest</code></td><td>Login/register pasien, dokter, admin, perawat.</td></tr>
+                <tr><td>Dashboard role</td><td><code>auth</code>, <code>verified</code>, <code>role</code></td><td>Dashboard admin/dokter/perawat/pasien.</td></tr>
+                <tr><td>Endpoint AJAX di web</td><td><code>auth</code></td><td><code>/api/pasiens</code>, <code>/api/dokters</code>, rekam medis, dan permintaan akses.</td></tr>
+                <tr><td>Pasien</td><td><code>auth</code>, <code>role:perawat</code></td><td>Input/update data pasien oleh perawat.</td></tr>
+                <tr><td>Rekam medis</td><td>Beragam</td><td>Create/store hanya dokter; show dan list memakai otorisasi di controller.</td></tr>
+                <tr><td>Keluhan</td><td><code>auth</code>, <code>role:pasien</code></td><td>Pasien mengirim dan melihat riwayat keluhan.</td></tr>
+                <tr><td>Akses</td><td><code>auth</code></td><td>Dokter request akses; pasien approve/deny; dokter lihat akses approved.</td></tr>
+                <tr><td>Admin</td><td><code>auth</code>, <code>role:admin</code></td><td>CRUD data VK, hapus user, dan manajemen log.</td></tr>
+            </tbody>
+        </table>
+        <div class="callout warning">
+            Catatan route: <code>routes/auth.php</code> berisi route login/register lama yang mirip dengan
+            <code>web.php</code>, tetapi tidak terlihat didaftarkan di <code>bootstrap/app.php</code>. Selain itu
+            beberapa view Breeze masih memanggil route seperti <code>profile.edit</code>, <code>password.*</code>,
+            atau <code>register</code> yang sebagian route-nya tidak aktif di <code>web.php</code>.
+        </div>
+
+        <h2>7. Model Data dan Relasi</h2>
+        <table>
+            <thead>
+                <tr><th>Model</th><th>Tabel</th><th>Relasi/fitur utama</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>User</code></td>
+                    <td><code>users</code></td>
+                    <td>Role admin/dokter/perawat/pasien, verifikasi email, relasi ke rekam medis dan pasien yang ditangani/diinput.</td>
+                </tr>
+                <tr>
+                    <td><code>Pasien</code></td>
+                    <td><code>pasiens</code></td>
+                    <td>Data pasien dan keluhan. Relasi ke user pasien, perawat, dokter, dan banyak rekam medis. Banyak field dienkripsi.</td>
+                </tr>
+                <tr>
+                    <td><code>RekamMedis</code></td>
+                    <td><code>rekam_medis</code></td>
+                    <td>Rekam pemeriksaan dokter, file rontgen/lab, tanggal pemeriksaan. Relasi ke pasien, dokter, perawat. Field diagnosis/obat/alergi/rumah sakit dienkripsi.</td>
+                </tr>
+                <tr>
+                    <td><code>AksesRekamMedis</code></td>
+                    <td><code>akses_rekam_medis</code></td>
+                    <td>Permintaan akses dokter ke pasien, status pending/approved/denied/expired, expired_at, scope akses aktif.</td>
+                </tr>
+                <tr>
+                    <td><code>DataVK</code></td>
+                    <td><code>data_vk</code></td>
+                    <td>Data VK/kebidanan, auto set bulan/tahun, klasifikasi jenis tindakan dari teks tindakan, banyak field dienkripsi.</td>
+                </tr>
+                <tr>
+                    <td><code>LogAktivitas</code></td>
+                    <td><code>log_aktivitas</code></td>
+                    <td>Audit log user, aktivitas, IP, detail, dengan scope filter hari/minggu/bulan/user/aktivitas.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Skema inti</h3>
+        <ul>
+            <li><code>users</code>: name, email, username, password, role, id_dokter, poli, nik, tanggal_lahir, email_verified_at.</li>
+            <li><code>pasiens</code>: user_id, identitas dasar, data vital awal, keluhan, catatan perawat, status, perawat_id, dokter_id, no_telp, alamat.</li>
+            <li><code>rekam_medis</code>: pasien_id, dokter_id, perawat_id, diagnosa, obat, alergi, rumah_sakit, foto_rontgen, hasil_lab, tanggal_pemeriksaan.</li>
+            <li><code>akses_rekam_medis</code>: dokter_id, pasien_id, status, expired_at, unique(dokter_id, pasien_id).</li>
+            <li><code>data_vk</code>: tanggal, nama_pasien, no_rm, status_rawat, diagnosa, tindakan, tenaga medis terkait, bulan, tahun, jenis_tindakan.</li>
+        </ul>
+    </section>
+
+    <section class="page-break">
+        <h2>8. Alur Fitur Per Peran</h2>
+        <h3>Admin</h3>
+        <p>
+            Admin melihat statistik user, dokter, perawat, pasien, rekam medis, data VK, dan log. Admin juga dapat
+            mengelola Data VK, melihat/memfilter log aktivitas, menghapus log, dan menghapus user dengan pembatasan
+            tidak boleh menghapus dirinya sendiri atau admin lain.
+        </p>
+        <p><strong>File utama:</strong> <code>DashboardController@admin</code>, <code>DataVKController</code>, <code>LogActivityController</code>, <code>UserController</code>, <code>dashboard/admin.blade.php</code>, <code>admin/logs.blade.php</code>.</p>
+
+        <h3>Perawat</h3>
+        <p>
+            Perawat melihat daftar pasien, statistik status pasien, membuat pasien baru, melihat detail pasien,
+            memperbarui status/data medis awal, mengedit keluhan, dan mengirim pasien ke dokter. Saat dikirim,
+            status pasien berubah dari <code>menunggu</code> menjadi <code>diproses</code>.
+        </p>
+        <p><strong>File utama:</strong> <code>PasienController</code>, <code>dashboard/perawat.blade.php</code>, <code>pasien/edit-keluhan.blade.php</code>.</p>
+
+        <h3>Dokter</h3>
+        <p>
+            Dokter melihat antrian pasien berstatus <code>diproses</code>, meminta akses riwayat rekam medis pasien,
+            melihat riwayat jika akses disetujui, lalu membuat rekam medis baru. Saat rekam medis tersimpan,
+            pasien diubah menjadi <code>selesai</code> dan dokter_id pasien diisi user dokter yang login.
+        </p>
+        <p><strong>File utama:</strong> <code>DashboardController@dokter</code>, <code>RekamMedisController</code>, <code>AksesController</code>, <code>dashboard/dokter.blade.php</code>, <code>rekam-medis/create.blade.php</code>.</p>
+
+        <h3>Pasien</h3>
+        <p>
+            Pasien dapat melihat daftar rekam medis miliknya, membuat keluhan/konsultasi online, melihat riwayat
+            keluhan, dan menyetujui/menolak permintaan akses dari dokter. Keluhan online dirangkum menjadi satu
+            teks panjang pada field <code>keluhan</code> di tabel <code>pasiens</code>.
+        </p>
+        <p><strong>File utama:</strong> <code>DashboardController@pasien</code>, <code>KeluhanController</code>, <code>AksesController</code>, <code>dashboard/pasien.blade.php</code>, <code>keluhan/create.blade.php</code>, <code>rekam-medis/my-records.blade.php</code>.</p>
+
+        <h2>9. Enkripsi, Autentikasi, dan Audit Log</h2>
+        <h3>Enkripsi field model</h3>
+        <p>
+            Trait <code>Encryptable</code> override <code>setAttribute</code> dan <code>getAttribute</code>.
+            Saat field ada di array <code>$encryptable</code>, bernilai non-null, bukan numerik, dan belum memiliki
+            prefix <code>AES:</code>, field akan dienkripsi dengan helper <code>AES256Encryption</code>. Saat dibaca,
+            nilai dengan prefix <code>AES:</code> akan didekripsi otomatis.
+        </p>
+        <table>
+            <thead>
+                <tr><th>Model</th><th>Field terenkripsi</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>Pasien</code></td><td>nama_lengkap, jenis_kelamin, usia, berat_badan, tinggi_badan, tekanan_darah, suhu, keluhan, catatan_perawat, no_telp, alamat.</td></tr>
+                <tr><td><code>RekamMedis</code></td><td>diagnosa, obat, alergi, rumah_sakit.</td></tr>
+                <tr><td><code>DataVK</code></td><td>tanggal, nama_pasien, no_rm, status_rawat, diagnosa, tindakan, nama dokter/tenaga medis, pemeriksaan PA.</td></tr>
+            </tbody>
+        </table>
+        <div class="callout warning">
+            Karena field seperti <code>tanggal</code>, <code>nama_lengkap</code>, dan <code>jenis_tindakan</code>
+            dapat dipakai untuk filter/sort, enkripsi model-level dapat membatasi pencarian database secara akurat.
+            Filter pada field yang terenkripsi hanya akan cocok bila nilai tersimpan plaintext atau strategi indexing
+            khusus disiapkan.
+        </div>
+
+        <h3>Autentikasi dan captcha</h3>
+        <p>
+            Login custom memvalidasi captcha dari session. Registrasi mengirim event <code>Registered</code> agar
+            verifikasi email Laravel berjalan. User model mengimplementasikan <code>MustVerifyEmail</code>.
+        </p>
+        <h3>Audit log</h3>
+        <p>
+            Aktivitas penting dicatat ke <code>log_aktivitas</code>: login, registrasi tertentu, tambah/update pasien,
+            kirim pasien ke dokter, buat rekam medis, request/approve/deny akses, CRUD data VK, dan operasi log.
+        </p>
+    </section>
+
+    <section class="page-break">
+        <h2>10. Frontend dan Blade View</h2>
+        <p>
+            Frontend didominasi Blade view dengan CSS inline per halaman. Tailwind/Vite tersedia dari layout Breeze,
+            tetapi banyak dashboard memakai CSS sendiri langsung di file Blade. Alpine.js aktif dari <code>resources/js/app.js</code>.
+        </p>
+        <table>
+            <thead>
+                <tr><th>View</th><th>Fungsi</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>landing.blade.php</code></td><td>Halaman awal dengan pilihan login/register role.</td></tr>
+                <tr><td><code>auth/login-*.blade.php</code></td><td>Form login role-specific dan captcha.</td></tr>
+                <tr><td><code>auth/register-*.blade.php</code></td><td>Form registrasi pasien, dokter, admin, perawat.</td></tr>
+                <tr><td><code>dashboard/admin.blade.php</code></td><td>Statistik, Data VK, user, log, modal tambah/edit/hapus.</td></tr>
+                <tr><td><code>dashboard/perawat.blade.php</code></td><td>Dashboard interaktif perawat, fetch pasien/dokter, modal detail/edit.</td></tr>
+                <tr><td><code>dashboard/dokter.blade.php</code></td><td>Antrian pasien, request akses, lihat riwayat rekam medis via AJAX.</td></tr>
+                <tr><td><code>dashboard/pasien.blade.php</code></td><td>Daftar kunjungan, riwayat keluhan, popup permintaan akses.</td></tr>
+                <tr><td><code>rekam-medis/*.blade.php</code></td><td>Form create, detail, rekam medis saya, dan list per pasien.</td></tr>
+                <tr><td><code>keluhan/*.blade.php</code></td><td>Form konsultasi online dan riwayat keluhan pasien.</td></tr>
+                <tr><td><code>data-vk/*.blade.php</code></td><td>CRUD Data VK berbasis view terpisah.</td></tr>
+            </tbody>
+        </table>
+        <div class="callout warning">
+            Banyak teks simbol/emoji di file tampil sebagai karakter mojibake seperti <code>ðŸ...</code> pada pembacaan
+            terminal. Ini biasanya tanda mismatch encoding. Di browser bisa terlihat salah jika file tidak konsisten UTF-8.
+        </div>
+
+        <h2>11. Testing dan Kondisi Runtime</h2>
+        <h3>Hasil pemeriksaan yang berhasil</h3>
+        <ul>
+            <li><code>composer validate --strict</code>: <strong>valid</strong>, walau Composer menampilkan peringatan Git dubious ownership.</li>
+            <li><code>php -l</code> pada file PHP di <code>app</code>, <code>routes</code>, <code>database</code>, dan <code>bootstrap</code>: <strong>tidak ada syntax error</strong>.</li>
+        </ul>
+        <h3>Batasan verifikasi</h3>
+        <ul>
+            <li><code>vendor</code> belum ada, sehingga <code>php artisan</code>, test Laravel, dan route list tidak dapat diverifikasi penuh tanpa <code>composer install</code>.</li>
+            <li><code>node_modules</code> belum ada, sehingga build Vite belum diverifikasi.</li>
+            <li>PHP CLI lokal 8.0.30 tidak memenuhi requirement <code>php ^8.3</code>.</li>
+            <li><code>npm --version</code> gagal karena error permission saat mengakses <code>C:\Users\ACER</code> dalam sandbox.</li>
+            <li>Git status biasa gagal karena dubious ownership; pembacaan status dengan <code>git -c safe.directory=...</code> tidak menunjukkan perubahan terdeteksi pada saat pengecekan awal.</li>
+        </ul>
+        <h3>Test yang tersedia</h3>
+        <p>
+            Folder <code>tests</code> sebagian besar berisi test Breeze/Laravel untuk auth, email verification, password,
+            profile, dan contoh. Belum terlihat test khusus untuk fitur custom seperti alur pasien, akses rekam medis,
+            enkripsi field, Data VK, atau audit log.
+        </p>
+    </section>
+
+    <section class="page-break">
+        <h2>12. Temuan Risiko</h2>
+        <table>
+            <thead>
+                <tr><th>Prioritas</th><th>Temuan</th><th>Dampak</th><th>Lokasi</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Kritis</strong></td>
+                    <td>Inkonsistensi <code>pasien_id</code> pada akses rekam medis. Migration/model menyatakan <code>pasien_id</code> mengarah ke tabel <code>pasiens</code>, tetapi beberapa kode masih memakai ID user pasien.</td>
+                    <td>Permintaan akses bisa tidak muncul di dashboard pasien, approve/deny bisa salah otorisasi, dan dokter bisa gagal membuka riwayat walau sudah disetujui.</td>
+                    <td><code>DashboardController@pasien</code>, <code>RekamMedisController@show</code>, <code>AksesController</code>, <code>akses/approved.blade.php</code></td>
+                </tr>
+                <tr>
+                    <td><strong>Kritis</strong></td>
+                    <td>Variabel <code>$rekamMedis</code> dipakai sebelum didefinisikan dalam <code>pasienRecords</code>.</td>
+                    <td>Dokter yang membuka semua rekam medis pasien dapat memicu error runtime.</td>
+                    <td><code>app/Http/Controllers/RekamMedisController.php</code></td>
+                </tr>
+                <tr>
+                    <td><strong>Tinggi</strong></td>
+                    <td>View <code>akses/approved.blade.php</code> memakai properti <code>pasien_data_id</code> dan <code>pasien_nama_lengkap</code> yang tidak dibentuk controller.</td>
+                    <td>Tombol "Lihat Semua Rekam Medis" bisa tidak muncul atau memakai data kosong.</td>
+                    <td><code>AksesController@approvedList</code>, <code>resources/views/akses/approved.blade.php</code></td>
+                </tr>
+                <tr>
+                    <td><strong>Tinggi</strong></td>
+                    <td>Route <code>/api/rekam-medis/semua/{pasienId}</code> mengembalikan semua rekam medis pasien tanpa cek akses.</td>
+                    <td>User terautentikasi yang tahu ID pasien berpotensi membaca riwayat medis lewat endpoint web/AJAX.</td>
+                    <td><code>AksesController@lihatSemuaRekamMedis</code>, <code>routes/web.php</code></td>
+                </tr>
+                <tr>
+                    <td><strong>Tinggi</strong></td>
+                    <td>File upload memakai nama asli file digabung timestamp tanpa sanitasi nama ketat.</td>
+                    <td>Risiko nama file aneh, collision kecil, dan paparan nama asli file. File public storage perlu kontrol akses lebih baik untuk dokumen medis.</td>
+                    <td><code>RekamMedisController@store</code></td>
+                </tr>
+                <tr>
+                    <td><strong>Sedang</strong></td>
+                    <td>Default fallback <code>ENCRYPTION_KEY</code> hardcoded jika env tidak tersedia.</td>
+                    <td>Data bisa terenkripsi dengan kunci default yang diketahui dari source code.</td>
+                    <td><code>app/Helpers/AES256Encryption.php</code></td>
+                </tr>
+                <tr>
+                    <td><strong>Sedang</strong></td>
+                    <td>Seeder berisi nama pasien dan diagnosis/tindakan yang tampak seperti data medis nyata.</td>
+                    <td>Risiko privasi jika repo dibagikan, diunggah, atau dipakai demo publik.</td>
+                    <td><code>database/seeders/DataVKSeeder.php</code></td>
+                </tr>
+                <tr>
+                    <td><strong>Sedang</strong></td>
+                    <td>Test fitur custom belum tersedia.</td>
+                    <td>Regresi alur role, akses, enkripsi, dan rekam medis sulit terdeteksi otomatis.</td>
+                    <td><code>tests</code></td>
+                </tr>
+                <tr>
+                    <td><strong>Sedang</strong></td>
+                    <td><code>app/Console/Commands/MigrateEncryptionToAES256.php</code> berisi duplicate trait, bukan class command Artisan.</td>
+                    <td>Nama file menyesatkan dan command migrasi enkripsi tidak akan terdaftar sebagai command.</td>
+                    <td><code>app/Console/Commands/MigrateEncryptionToAES256.php</code></td>
+                </tr>
+                <tr>
+                    <td><strong>Rendah</strong></td>
+                    <td>Route/view Breeze yang tidak aktif atau tertinggal masih ada.</td>
+                    <td>Link seperti profile/password/register default dapat menghasilkan route not found bila terpakai.</td>
+                    <td><code>resources/views/layouts/navigation.blade.php</code>, <code>routes/auth.php</code>, <code>routes/web.php</code></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>13. Rekomendasi Prioritas</h2>
+        <ol>
+            <li>Standarkan makna <code>akses_rekam_medis.pasien_id</code> hanya sebagai ID tabel <code>pasiens</code>, lalu perbaiki semua query/view yang masih memakai user ID.</li>
+            <li>Tambahkan otorisasi ketat pada <code>AksesController@lihatSemuaRekamMedis</code>: hanya dokter dengan akses aktif, pemilik pasien, admin/perawat sesuai kebijakan, atau dokter pembuat rekam medis.</li>
+            <li>Perbaiki <code>RekamMedisController@pasienRecords</code> agar tidak memakai <code>$rekamMedis</code> sebelum didefinisikan, dan tentukan aturan aksesnya sebelum query list.</li>
+            <li>Ganti properti view akses approved menjadi relasi yang benar, misalnya <code>$item->pasien->nama_lengkap</code> dan route memakai <code>$item->pasien_id</code>.</li>
+            <li>Hapus fallback kunci enkripsi hardcoded; wajibkan <code>ENCRYPTION_KEY</code> ada dan valid di environment.</li>
+            <li>Amankan file medis: gunakan nama file random, validasi MIME yang lebih ketat, dan pertimbangkan disk private dengan controller download yang mengecek otorisasi.</li>
+            <li>Rapikan route lama: putuskan apakah akan memakai Breeze default atau auth custom per role, lalu hapus/aktifkan route secara konsisten.</li>
+            <li>Tambahkan test feature untuk login role, alur pasien perawat-dokter, request akses approve/deny, rekam medis pasien, enkripsi/dekripsi, dan endpoint AJAX.</li>
+            <li>Anonymize atau hapus data medis identifiably realistic pada seeder sebelum repo dibagikan.</li>
+            <li>Samakan lingkungan dev dengan requirement project: PHP 8.3+, <code>composer install</code>, <code>npm install</code>, lalu jalankan <code>php artisan test</code> dan <code>npm run build</code>.</li>
+        </ol>
+    </section>
+
+    <section class="page-break">
+        <h2>14. Lampiran File Penting</h2>
+        <table>
+            <thead>
+                <tr><th>Kategori</th><th>File</th><th>Catatan</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Route utama</td><td><code>routes/web.php</code></td><td>Pusat route aktif seluruh aplikasi.</td></tr>
+                <tr><td>Bootstrap</td><td><code>bootstrap/app.php</code></td><td>Daftar routing dan alias middleware role.</td></tr>
+                <tr><td>Auth custom</td><td><code>app/Http/Controllers/Auth/LoginController.php</code>, <code>RegisteredUserController.php</code></td><td>Login/register per role, captcha, verifikasi email.</td></tr>
+                <tr><td>Dashboard</td><td><code>app/Http/Controllers/DashboardController.php</code></td><td>Data dashboard admin/dokter/perawat/pasien.</td></tr>
+                <tr><td>Pasien</td><td><code>app/Http/Controllers/PasienController.php</code></td><td>CRUD pasien oleh perawat, update medis, kirim ke dokter.</td></tr>
+                <tr><td>Keluhan</td><td><code>app/Http/Controllers/KeluhanController.php</code></td><td>Konsultasi online pasien dan riwayat.</td></tr>
+                <tr><td>Rekam medis</td><td><code>app/Http/Controllers/RekamMedisController.php</code></td><td>Create/store/show/list rekam medis dan otorisasi role.</td></tr>
+                <tr><td>Akses</td><td><code>app/Http/Controllers/AksesController.php</code></td><td>Request/approve/deny akses rekam medis dan daftar akses approved.</td></tr>
+                <tr><td>Data VK</td><td><code>app/Http/Controllers/DataVKController.php</code>, <code>app/Models/DataVK.php</code></td><td>CRUD dan klasifikasi tindakan Data VK.</td></tr>
+                <tr><td>Log</td><td><code>app/Http/Controllers/LogActivityController.php</code>, <code>app/Models/LogAktivitas.php</code></td><td>Audit log dan filter/admin cleanup.</td></tr>
+                <tr><td>Enkripsi</td><td><code>app/Traits/Encryptable.php</code>, <code>app/Helpers/AES256Encryption.php</code></td><td>Enkripsi/dekripsi field model.</td></tr>
+                <tr><td>Database</td><td><code>database/migrations/*.php</code></td><td>Skema users, pasiens, rekam_medis, data_vk, akses, log, session/cache/jobs.</td></tr>
+                <tr><td>Frontend</td><td><code>resources/views/**/*.blade.php</code></td><td>Dashboard dan form berbasis Blade; banyak CSS/JS inline.</td></tr>
+            </tbody>
+        </table>
+
+        <h2>Catatan Akhir</h2>
+        <p>
+            Aplikasi ini sudah punya fondasi domain yang cukup kuat untuk sistem rekam medis sederhana: role jelas,
+            audit log ada, field sensitif dienkripsi, dan alur pasien-dokter-perawat sudah terbentuk. Fokus berikutnya
+            sebaiknya bukan menambah fitur baru dulu, melainkan merapikan konsistensi akses, memperketat otorisasi,
+            menguatkan upload file medis, dan menambahkan test untuk alur utama.
+        </p>
+        <div class="footer-note">
+            Laporan ini dibuat dari pembacaan source code lokal pada workspace. Nilai rahasia environment tidak
+            disertakan. Pemeriksaan runtime penuh perlu dilakukan setelah dependency terpasang dan PHP sesuai versi.
+        </div>
+    </section>
+</body>
+</html>
