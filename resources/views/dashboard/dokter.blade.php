@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -96,7 +96,7 @@
         .stat-number { font-size: 32px; font-weight: bold; color: #00796b; }
         .stat-label { color: #666; font-size: 14px; margin-top: 5px; }
 
-        /* 🔥 CARD PASIEN YANG DIRAPIHKAN 🔥 */
+        /* ðŸ”¥ CARD PASIEN YANG DIRAPIHKAN ðŸ”¥ */
         .patient-card {
             background: white;
             border-radius: 16px;
@@ -313,46 +313,53 @@
             .info-grid { grid-template-columns: 1fr; }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/dashboard-system.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app-theme.css') }}">
 </head>
 <body>
 
     <div class="header">
-        <h2>🏥 Dashboard Dokter</h2>
-        <div>👨‍⚕️ dr. {{ auth()->user()->name ?? 'Baladewi' }}</div>
+        <h2>Dashboard Dokter</h2>
+        <div>dr. {{ auth()->user()->name ?? 'Baladewi' }}</div>
     </div>
 
     <div class="container">
         <div class="sidebar">
             <div class="profile">
-                <div aria-hidden="true" style="width:80px;height:80px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:#e0f2f1;border:3px solid #009688;font-size:34px;">👤</div>
+                @if(auth()->user()->profile_photo_url)
+                    <img src="{{ auth()->user()->profile_photo_url }}" alt="Foto profil {{ auth()->user()->name }}" class="profile-avatar is-image">
+                @else
+                    <div class="profile-avatar" aria-hidden="true">{{ strtoupper(substr(auth()->user()->name ?? 'D', 0, 1)) }}</div>
+                @endif
                 <h4>dr. {{ auth()->user()->name ?? 'Baladewi' }}</h4>
                 <p>ID: {{ auth()->user()->id_dokter ?? 'DKT001' }}</p>
                 <p>Poli: {{ auth()->user()->poli ?? 'Umum' }}</p>
             </div>
             <ul class="nav-menu">
-                <li><a href="{{ url('/dashboard/dokter') }}" class="active">🏠 Dashboard</a></li>
-                <li><a href="{{ url('/akses/approved') }}">🔑 Akses Disetujui</a></li>
-                <li><a href="{{ url('/rekam-medis/saya') }}">📋 Rekam Medis Saya</a></li>
+                <li><a href="{{ url('/dashboard/dokter') }}" class="active">Dashboard</a></li>
+                <li><a href="{{ url('/akses/approved') }}">Akses Disetujui</a></li>
+                <li><a href="{{ url('/rekam-medis/saya') }}">Rekam Medis Saya</a></li>
+                <li><a href="{{ route('profile.edit') }}">Profil</a></li>
             </ul>
             <form method="POST" action="{{ url('/logout') }}" style="margin-top: 20px;">
                 @csrf
-                <button type="submit" class="btn btn-secondary" style="width: 100%;">🚪 Logout</button>
+                <button type="submit" class="btn btn-secondary" style="width: 100%;">Logout</button>
             </form>
         </div>
 
         <div class="content">
             <div class="welcome-card">
-                <h2>Selamat Datang, dr. {{ auth()->user()->name ?? 'Baladewi' }}! 👋</h2>
+                <h2>Selamat datang, dr. {{ auth()->user()->name ?? 'Baladewi' }}</h2>
                 <p>Poli: {{ auth()->user()->poli ?? 'Umum' }}</p>
             </div>
 
             <div class="stats-grid">
-                <div class="stat-card"><div class="stat-number">{{ $totalPasien ?? 0 }}</div><div class="stat-label">Total Pasien</div></div>
-                <div class="stat-card"><div class="stat-number">{{ $totalRekamMedis ?? 0 }}</div><div class="stat-label">Rekam Medis Dibuat</div></div>
+                <div class="stat-card"><div class="stat-number" id="doctorTotalPasien">{{ $totalPasien ?? 0 }}</div><div class="stat-label">Total Pasien</div></div>
+                <div class="stat-card"><div class="stat-number" id="doctorTotalRekamMedis">{{ $totalRekamMedis ?? 0 }}</div><div class="stat-label">Rekam Medis Dibuat</div></div>
             </div>
 
-            <div class="welcome-card">
-                <h3>📋 Daftar Pasien Antrian</h3>
+            <div class="welcome-card" id="doctorQueue">
+                <h3>Daftar Pasien Antrian</h3>
                 
                 @forelse($antrianPasien ?? [] as $pasien)
                 @php
@@ -381,7 +388,7 @@
                                 {{ $pasien->status == 'menunggu' ? 'Menunggu' : ($pasien->status == 'diproses' ? 'Diproses' : 'Selesai') }}
                             </span>
                             @if($hasActiveAccess && $sisaWaktu)
-                                <span class="badge-timer">⏱️ Sisa Akses: {{ $sisaWaktu }}</span>
+                                <span class="badge-timer">Sisa akses: {{ $sisaWaktu }}</span>
                             @endif
                         </div>
                     </div>
@@ -389,22 +396,27 @@
                     <div class="patient-body">
                         <!-- Data Pasien -->
                         <div class="info-grid">
-                            <div class="info-item"><strong>👤 Usia:</strong> {{ $pasien->usia }} tahun</div>
-                            <div class="info-item"><strong>📅 Tanggal Kirim:</strong> {{ $pasien->created_at->format('d/m/Y H:i') }}</div>
+                            <div class="info-item"><strong>Usia:</strong> {{ $pasien->usia }} tahun</div>
+                            <div class="info-item"><strong>Tanggal kirim:</strong> {{ $pasien->created_at->format('d/m/Y H:i') }}</div>
                             @if($pasien->tekanan_darah)
-                            <div class="info-item"><strong>🩺 Tensi:</strong> {{ $pasien->tekanan_darah }} | <strong>🌡️ Suhu:</strong> {{ $pasien->suhu }}°C</div>
+                            <div class="info-item"><strong>Tensi:</strong> {{ $pasien->tekanan_darah }} | <strong>Suhu:</strong> {{ $pasien->suhu }}Â°C</div>
                             @endif
                         </div>
 
                         <!-- Keluhan -->
                         <div class="keluhan-box">
-                            <h4>📝 Keluhan Pasien</h4>
+                            <h4>Keluhan Pasien</h4>
                             <p>{{ $pasien->keluhan }}</p>
+                        </div>
+
+                        <div class="keluhan-box">
+                            <h4>Catatan Awal Perawat</h4>
+                            <p>{{ $pasien->catatan_perawat ?: '-' }}</p>
                         </div>
 
                         <!-- Riwayat Kesehatan (Ringkasan) -->
                         <div class="riwayat-box">
-                            <h4>🫀 Riwayat Kesehatan</h4>
+                            <h4>Riwayat Kesehatan</h4>
                             @php
                                 $riwayat = explode("\n", $pasien->keluhan);
                                 $riwayatKesehatan = array_slice($riwayat, -5);
@@ -421,19 +433,19 @@
                         <!-- Tombol Aksi -->
                         <div class="action-buttons">
                             @if($hasActiveAccess)
-                                <a href="{{ route('rekam-medis.create', $pasien->id) }}" class="btn btn-green">📝 Buat Rekam Medis</a>
+                                <a href="{{ route('rekam-medis.create', $pasien->id) }}" class="btn btn-green">Buat Rekam Medis</a>
                                 <button class="btn btn-primary" onclick='lihatSemuaRekamMedis({{ $pasien->id }}, @json($pasien->nama_lengkap))'>
-                                    📋 Lihat Semua Rekam Medis
+                                    Lihat Semua Rekam Medis
                                 </button>
                             @elseif($akses && $akses->status == 'pending')
-                                <span class="badge-pending">⏳ Menunggu Persetujuan Pasien</span>
+                                <span class="badge-pending">â³ Menunggu Persetujuan Pasien</span>
                             @elseif($isExpired)
                                 <button class="btn btn-warning" onclick='mintaAkses({{ $pasien->id }}, @json($pasien->nama_lengkap))'>
-                                    🔑 Minta Akses Lagi (Kedaluwarsa)
+                                    Minta Akses Lagi
                                 </button>
                             @else
                                 <button class="btn btn-blue" onclick='mintaAkses({{ $pasien->id }}, @json($pasien->nama_lengkap))'>
-                                    🔑 Minta Akses Rekam Medis
+                                    Minta Akses Rekam Medis
                                 </button>
                             @endif
                         </div>
@@ -450,7 +462,7 @@
     <div id="semuaRekamModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3 id="semuaModalTitle">📋 Semua Riwayat Rekam Medis Pasien</h3>
+                <h3 id="semuaModalTitle">Semua Riwayat Rekam Medis Pasien</h3>
                 <span class="close-modal" onclick="closeSemuaModal()">&times;</span>
             </div>
             <div id="semuaModalBody"><p>Memuat data...</p></div>
@@ -458,7 +470,7 @@
     </div>
 
     <div class="footer">
-        © 2025 Rekam Medis Digital | Data Kesehatan Anda Aman & Terlindungi | Enkripsi AES-256
+        Â© 2025 Rekam Medis Digital | Data Kesehatan Anda Aman & Terlindungi | Enkripsi AES-256
     </div>
 
     <script>
@@ -499,9 +511,9 @@
             const modalTitle = document.getElementById('semuaModalTitle');
             const modalBody = document.getElementById('semuaModalBody');
             
-            modalTitle.textContent = `📋 Semua Riwayat Rekam Medis - ${namaPasien}`;
+            modalTitle.textContent = `Semua Riwayat Rekam Medis - ${namaPasien}`;
             modal.style.display = 'flex';
-            modalBody.innerHTML = '<p style="text-align:center; padding:20px;">⏳ Memuat data...</p>';
+            modalBody.innerHTML = '<p style="text-align:center; padding:20px;">Memuat data...</p>';
             
             fetch(`/api/rekam-medis/semua/${pasienId}`)
                 .then(response => {
@@ -512,7 +524,7 @@
                 })
                 .then(data => {
                     if (!data || data.length === 0) {
-                        modalBody.innerHTML = '<p style="text-align:center; padding:20px;">📭 Belum ada rekam medis untuk pasien ini.</p>';
+                        modalBody.innerHTML = '<p style="text-align:center; padding:20px;">Belum ada rekam medis untuk pasien ini.</p>';
                         return;
                     }
                     
@@ -540,12 +552,12 @@
                         
                         let fotoRontgen = '-';
                         if (rm.foto_rontgen_url) {
-                            fotoRontgen = `<a href="${escapeHtml(rm.foto_rontgen_url)}" target="_blank" rel="noopener" class="btn-link">📷 Lihat</a>`;
+                            fotoRontgen = `<a href="${escapeHtml(rm.foto_rontgen_url)}" target="_blank" rel="noopener" class="btn-link">Lihat</a>`;
                         }
                         
                         let hasilLab = '-';
                         if (rm.hasil_lab_url) {
-                            hasilLab = `<a href="${escapeHtml(rm.hasil_lab_url)}" target="_blank" rel="noopener" class="btn-link">📄 Download</a>`;
+                            hasilLab = `<a href="${escapeHtml(rm.hasil_lab_url)}" target="_blank" rel="noopener" class="btn-link">Lihat</a>`;
                         }
                         
                         html += `
@@ -573,7 +585,7 @@
                 })
                 .catch(error => {
                     console.error('Error:', error);
-                    modalBody.innerHTML = `<p style="text-align:center; padding:20px;">❌ Gagal memuat data.</p>`;
+                    modalBody.innerHTML = `<p style="text-align:center; padding:20px;">Gagal memuat data.</p>`;
                 });
         }
 
@@ -587,6 +599,72 @@
                 modal.style.display = 'none';
             }
         }
+
+        function refreshDoctorSummary() {
+            fetch('/api/dashboard/dokter')
+                .then(response => response.json())
+                .then(data => {
+                    const totalPasien = document.getElementById('doctorTotalPasien');
+                    const totalRekamMedis = document.getElementById('doctorTotalRekamMedis');
+                    if (totalPasien) totalPasien.textContent = data.totalPasien;
+                    if (totalRekamMedis) totalRekamMedis.textContent = data.totalRekamMedis;
+                    renderDoctorQueue(data.antrianPasien || []);
+                })
+                .catch(error => console.error('Gagal memuat ringkasan dokter:', error));
+        }
+
+        function renderDoctorQueue(queue) {
+            const container = document.getElementById('doctorQueue');
+            if (!container) return;
+
+            if (!queue.length) {
+                container.innerHTML = '<h3>Daftar Pasien Antrian</h3><p style="text-align:center;padding:40px;color:#999;">Tidak ada pasien dalam antrian.</p>';
+                return;
+            }
+
+            let html = '<h3>Daftar Pasien Antrian</h3>';
+
+            queue.forEach(pasien => {
+                let actions = '';
+                if (pasien.has_active_access) {
+                    actions = `
+                        <a href="/rekam-medis/create/${Number(pasien.id)}" class="btn btn-green">Buat Rekam Medis</a>
+                        <button class="btn btn-primary" onclick='lihatSemuaRekamMedis(${Number(pasien.id)}, ${JSON.stringify(pasien.nama_lengkap)})'>Lihat Semua Rekam Medis</button>
+                    `;
+                } else if (pasien.access_status === 'pending') {
+                    actions = '<span class="badge-pending">Menunggu Persetujuan Pasien</span>';
+                } else if (!pasien.patient_has_account) {
+                    actions = '<span class="badge-pending">Pasien belum memiliki akun</span>';
+                } else {
+                    actions = `<button class="btn btn-blue" onclick='mintaAkses(${Number(pasien.id)}, ${JSON.stringify(pasien.nama_lengkap)})'>Minta Akses Rekam Medis</button>`;
+                }
+
+                html += `
+                    <div class="patient-card">
+                        <div class="patient-header">
+                            <span class="patient-name">${escapeHtml(pasien.nama_lengkap)}</span>
+                            <div class="patient-badges"><span class="badge-status">Diproses</span></div>
+                        </div>
+                        <div class="patient-body">
+                            <div class="info-grid">
+                                <div class="info-item"><strong>Usia:</strong> ${escapeHtml(pasien.usia)} tahun</div>
+                                <div class="info-item"><strong>Tanggal Kirim:</strong> ${escapeHtml(new Date(pasien.created_at).toLocaleString('id-ID'))}</div>
+                                <div class="info-item"><strong>Tensi:</strong> ${escapeHtml(pasien.tekanan_darah || '-')} | <strong>Suhu:</strong> ${escapeHtml(pasien.suhu || '-')}</div>
+                            </div>
+                            <div class="keluhan-box"><h4>Keluhan Pasien</h4><p>${escapeHtml(pasien.keluhan || '-')}</p></div>
+                            <div class="keluhan-box"><h4>Catatan Awal Perawat</h4><p>${escapeHtml(pasien.catatan_perawat || '-')}</p></div>
+                            <div class="action-buttons">${actions}</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        setInterval(refreshDoctorSummary, 10000);
     </script>
 </body>
 </html>
+
+

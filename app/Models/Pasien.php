@@ -41,6 +41,7 @@ class Pasien extends Model
         'dokter_id',
         'no_telp',        // TAMBAHKAN no_telp
         'alamat',         // TAMBAHKAN alamat
+        'poli_tujuan',
         'user_id'         // TAMBAHKAN user_id
     ];
 

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -275,15 +275,16 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/app-theme.css') }}">
 </head>
 <body>
 
 <header>
-    <h2>✏️ Edit Keluhan & Data Medis Pasien</h2>
+    <h2>âœï¸ Edit Keluhan & Data Medis Pasien</h2>
     <div class="nav-right">
         <form method="POST" action="{{ url('/logout') }}">
             @csrf
-            <button type="submit">🚪 Logout</button>
+            <button type="submit">ðŸšª Logout</button>
         </form>
     </div>
 </header>
@@ -310,13 +311,13 @@
 
         <!-- Info Pasien -->
         <div class="info-pasien">
-            <p><strong>👤 Nama Pasien:</strong> {{ $pasien->nama_lengkap }}</p>
-            <p><strong>🎂 Usia:</strong> {{ $pasien->usia }} tahun</p>
-            <p><strong>⚥ Jenis Kelamin:</strong> {{ $pasien->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}</p>
-            <p><strong>📞 No. Telepon:</strong> {{ $pasien->no_telp ?? '-' }}</p>
-            <p><strong>🏠 Alamat:</strong> {{ $pasien->alamat ?? '-' }}</p>
-            <p><strong>📅 Tanggal Daftar:</strong> {{ \Carbon\Carbon::parse($pasien->created_at)->format('d/m/Y H:i') }}</p>
-            <p><strong>📌 Status:</strong>
+            <p><strong>ðŸ‘¤ Nama Pasien:</strong> {{ $pasien->nama_lengkap }}</p>
+            <p><strong>ðŸŽ‚ Usia:</strong> {{ $pasien->usia }} tahun</p>
+            <p><strong>âš¥ Jenis Kelamin:</strong> {{ $pasien->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}</p>
+            <p><strong>ðŸ“ž No. Telepon:</strong> {{ $pasien->no_telp ?? '-' }}</p>
+            <p><strong>ðŸ  Alamat:</strong> {{ $pasien->alamat ?? '-' }}</p>
+            <p><strong>ðŸ“… Tanggal Daftar:</strong> {{ \Carbon\Carbon::parse($pasien->created_at)->format('d/m/Y H:i') }}</p>
+            <p><strong>ðŸ“Œ Status:</strong>
                 <span class="status-badge status-{{ $pasien->status }}">
                     {{ $pasien->status == 'menunggu' ? 'Menunggu' : ($pasien->status == 'diproses' ? 'Diproses' : 'Selesai') }}
                 </span>
@@ -329,21 +330,21 @@
             @method('PUT')
 
             <!-- Keluhan -->
-            <div class="section-title">📝 Keluhan Pasien</div>
+            <div class="section-title">ðŸ“ Keluhan Pasien</div>
             <div class="form-group">
                 <label>Keluhan Utama <span class="required">*</span></label>
                 <textarea name="keluhan" rows="5" placeholder="Jelaskan keluhan pasien secara detail..." required>{{ old('keluhan', $pasien->keluhan) }}</textarea>
             </div>
 
             <!-- Data Pemeriksaan -->
-            <div class="section-title">🩺 Data Pemeriksaan</div>
+            <div class="section-title">ðŸ©º Data Pemeriksaan</div>
             <div class="form-row">
                 <div class="form-group">
                     <label>Tekanan Darah (Tensi)</label>
                     <input type="text" name="tekanan_darah" value="{{ old('tekanan_darah', $pasien->tekanan_darah) }}" placeholder="Contoh: 120/80">
                 </div>
                 <div class="form-group">
-                    <label>Suhu Tubuh (°C)</label>
+                    <label>Suhu Tubuh (Â°C)</label>
                     <input type="number" name="suhu" step="0.1" value="{{ old('suhu', $pasien->suhu) }}" placeholder="Contoh: 36.5">
                 </div>
             </div>
@@ -360,7 +361,7 @@
             </div>
 
             <!-- Catatan Perawat -->
-            <div class="section-title">📋 Catatan Perawat</div>
+            <div class="section-title">ðŸ“‹ Catatan Perawat</div>
             <div class="form-group">
                 <label>Catatan Perawat</label>
                 <textarea name="catatan_perawat" rows="3" placeholder="Catatan tambahan dari perawat...">{{ old('catatan_perawat', $pasien->catatan_perawat) }}</textarea>
@@ -368,16 +369,17 @@
 
             <!-- Buttons -->
             <div class="button-group">
-                <a href="{{ route('dashboard.perawat') }}" class="btn btn-secondary">← Batal</a>
-                <button type="submit" class="btn">💾 Simpan Perubahan</button>
+                <a href="{{ route('dashboard.perawat') }}" class="btn btn-secondary">â† Batal</a>
+                <button type="submit" class="btn">ðŸ’¾ Simpan Perubahan</button>
             </div>
         </form>
     </div>
 </div>
 
 <footer>
-    © 2025 Rekam Medis Digital | Data Kesehatan Anda Aman & Terlindungi | Enkripsi AES-256
+    Â© 2025 Rekam Medis Digital | Data Kesehatan Anda Aman & Terlindungi | Enkripsi AES-256
 </footer>
 
 </body>
 </html>
+

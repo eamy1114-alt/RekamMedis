@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pasien;
+use App\Models\User;
 use App\Traits\LogsActivity;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class PasienController extends Controller
@@ -26,6 +28,7 @@ class PasienController extends Controller
             'no_telp' => 'nullable|string',
             'alamat' => 'nullable|string',
             'dokter_id' => 'nullable|exists:users,id',
+            'user_id' => 'nullable|exists:users,id',
         ]);
 
         if (! empty($validated['dokter_id'])) {
@@ -34,6 +37,16 @@ class PasienController extends Controller
                 ->exists();
 
             abort_unless($dokterValid, 422, 'Dokter tujuan tidak valid.');
+        }
+
+        if (! empty($validated['user_id'])) {
+            $patientUser = User::whereKey($validated['user_id'])
+                ->where('role', 'pasien')
+                ->first();
+
+            abort_unless($patientUser, 422, 'Akun pasien tidak valid.');
+
+            $validated['nama_lengkap'] = $patientUser->name;
         }
         
         $validated['perawat_id'] = auth()->id();
@@ -47,12 +60,51 @@ class PasienController extends Controller
             ->with('success', 'Data pasien berhasil ditambahkan!');
     }
 
+    public function searchRegisteredAccounts(Request $request)
+    {
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $query = trim($validated['q'] ?? '');
+
+        if (mb_strlen($query) < 2) {
+            return response()->json([]);
+        }
+
+        $patients = User::query()
+            ->where('role', 'pasien')
+            ->where('name', 'like', '%'.$query.'%')
+            ->with('latestPatientRecord')
+            ->orderBy('name')
+            ->limit(8)
+            ->get()
+            ->map(function (User $user) {
+                $latestRecord = $user->latestPatientRecord;
+
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'username' => $user->username,
+                    'usia' => $user->tanggal_lahir
+                        ? Carbon::parse($user->tanggal_lahir)->age
+                        : $latestRecord?->usia,
+                    'jenis_kelamin' => $latestRecord?->jenis_kelamin,
+                    'no_telp' => $latestRecord?->no_telp,
+                    'alamat' => $latestRecord?->alamat,
+                ];
+            })
+            ->values();
+
+        return response()->json($patients);
+    }
+
     // Lihat detail pasien (AJAX)
     public function show($id)
     {
         $pasien = Pasien::with('perawat', 'dokter', 'rekamMedis')->findOrFail($id);
         
-        if (request()->ajax()) {
+        if (request()->ajax() || request()->expectsJson()) {
             return response()->json([
                 'success' => true,
                 'id' => $pasien->id,
@@ -63,8 +115,10 @@ class PasienController extends Controller
                 'catatan_perawat' => $pasien->catatan_perawat,
                 'status' => $pasien->status,
                 'dokter' => $pasien->dokter->name ?? '-',
+                'dokter_id' => $pasien->dokter_id,
                 'no_telp' => $pasien->no_telp ?? '-',
                 'alamat' => $pasien->alamat ?? '-',
+                'poli_tujuan' => $pasien->poli_tujuan ?? '-',
                 'tekanan_darah' => $pasien->tekanan_darah ?? null,
                 'suhu' => $pasien->suhu ?? null,
                 'berat_badan' => $pasien->berat_badan ?? null,
@@ -87,7 +141,7 @@ class PasienController extends Controller
         $oldStatus = $pasien->status;
 
         if ($request->status === 'diproses' && ! $pasien->dokter_id) {
-            if (request()->ajax()) {
+            if (request()->ajax() || request()->expectsJson()) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Pilih dokter tujuan sebelum memproses pasien.',
@@ -97,11 +151,22 @@ class PasienController extends Controller
             return back()->withErrors(['dokter_id' => 'Pilih dokter tujuan sebelum memproses pasien.']);
         }
 
+        if ($request->status === 'diproses' && blank($pasien->catatan_perawat)) {
+            if (request()->ajax() || request()->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Catatan awal perawat wajib diisi sebelum memproses pasien.',
+                ], 422);
+            }
+
+            return back()->withErrors(['catatan_perawat' => 'Catatan awal perawat wajib diisi sebelum memproses pasien.']);
+        }
+
         $pasien->update(['status' => $request->status]);
         
         $this->logActivity('Mengupdate status pasien ' . $pasien->nama_lengkap . ' dari ' . $oldStatus . ' menjadi ' . $request->status);
         
-        if (request()->ajax()) {
+        if (request()->ajax() || request()->expectsJson()) {
             return response()->json(['success' => true]);
         }
         
@@ -121,13 +186,23 @@ class PasienController extends Controller
             'berat_badan' => 'nullable|numeric|min:0|max:300',
             'tinggi_badan' => 'nullable|numeric|min:0|max:250',
             'catatan_perawat' => 'nullable|string',
+            'dokter_id' => 'nullable|exists:users,id',
         ]);
-        
+
+        if (! empty($validated['dokter_id'])) {
+            $dokterValid = \App\Models\User::whereKey($validated['dokter_id'])
+                ->where('role', 'dokter')
+                ->exists();
+
+            abort_unless($dokterValid, 422, 'Dokter tujuan tidak valid.');
+        }
+
+        $validated['perawat_id'] = auth()->id();
         $pasien->update($validated);
         
         $this->logActivity('Mengupdate data medis pasien: ' . $pasien->nama_lengkap);
         
-        if (request()->ajax()) {
+        if (request()->ajax() || request()->expectsJson()) {
             return response()->json(['success' => true]);
         }
         
@@ -188,6 +263,10 @@ class PasienController extends Controller
 
         if (! $pasien->dokter_id) {
             return response()->json(['success' => false, 'message' => 'Pilih dokter tujuan sebelum mengirim pasien.'], 422);
+        }
+
+        if (blank($pasien->catatan_perawat)) {
+            return response()->json(['success' => false, 'message' => 'Catatan awal perawat wajib diisi sebelum dikirim ke dokter.'], 422);
         }
         
         $pasien->update(['status' => 'diproses']);

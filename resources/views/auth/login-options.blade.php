@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -76,32 +76,34 @@
             .login-grid { grid-template-columns: 1fr; }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/app-theme.css') }}">
 </head>
 <body>
     <div class="container">
-        <h1>🏥 Rekam Medis Digital</h1>
+        <h1>Rekam Medis Digital</h1>
         <p class="subtitle">Silakan pilih jenis login sesuai dengan peran Anda</p>
         
         <div class="login-grid">
             <a href="{{ route('login.pasien') }}" class="login-card">
-                <h3>👤 Pasien</h3>
+                <h3>Pasien</h3>
                 <p>Login sebagai pasien</p>
             </a>
             <a href="{{ route('login.dokter') }}" class="login-card">
-                <h3>👨‍⚕️ Dokter</h3>
+                <h3>Dokter</h3>
                 <p>Login sebagai dokter</p>
             </a>
             <a href="{{ route('login.perawat') }}" class="login-card">
-                <h3>👩‍⚕️ Perawat</h3>
+                <h3>Perawat</h3>
                 <p>Login sebagai perawat</p>
             </a>
             <a href="{{ route('login.admin') }}" class="login-card">
-                <h3>👑 Admin</h3>
+                <h3>Admin</h3>
                 <p>Login sebagai administrator</p>
             </a>
         </div>
         
-        <a href="{{ url('/home') }}" class="back-link">← Kembali ke Beranda</a>
+        <a href="{{ url('/home') }}" class="back-link">Kembali ke Beranda</a>
     </div>
 </body>
 </html>
+

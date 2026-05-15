@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -6,7 +6,7 @@
     <title>Registrasi Dokter - Rekam Medis Digital</title>
     <style>
         body {
-            font-family: 'Segoe UI', sans-serif;
+            font-family: 'Poppins', sans-serif;
             background: linear-gradient(to bottom, #b8e2db, #d7f0ec);
             margin: 0;
             padding: 20px;
@@ -54,6 +54,7 @@
             margin-bottom: 15px;
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/app-theme.css') }}">
 </head>
 <body>
     <div class="container">
@@ -76,11 +77,9 @@
             <label>Poli</label>
             <select name="poli" required>
                 <option value="">Pilih poli</option>
-                <option>Poli Umum</option>
-                <option>Poli Gigi</option>
-                <option>Poli Anak</option>
-                <option>Poli Mata</option>
-                <option>Poli Kandungan</option>
+                @foreach(config('poli.options') as $poli)
+                    <option value="{{ $poli }}" @selected(old('poli') === $poli)>{{ $poli }}</option>
+                @endforeach
             </select>
             <label>Email</label>
             <input type="email" name="email" required>
@@ -92,8 +91,10 @@
             <button type="submit" class="btn">Daftar Sekarang</button>
         </form>
         <div class="back">
-            <a href="{{ url('/home') }}">← Kembali ke Beranda</a>
+            <a href="{{ url('/home') }}">â† Kembali ke Beranda</a>
         </div>
     </div>
+    <script src="{{ asset('js/password-toggle.js') }}"></script>
 </body>
 </html>
+

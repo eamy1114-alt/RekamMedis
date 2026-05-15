@@ -6,7 +6,6 @@ use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
-use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PasienController;
@@ -28,11 +27,9 @@ use Illuminate\Foundation\Auth\EmailVerificationRequest;
 */
 
 // ============================================
-// LOGIN REDIRECT ROUTE (Halaman pilihan login)
+// LOGIN ROUTE
 // ============================================
-Route::get('/login', function () {
-    return view('auth.login-options');
-})->name('login');
+Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
 
 // ============================================
 // DASHBOARD REDIRECT ROUTE
@@ -94,7 +91,7 @@ Route::get('/captcha', function () {
     $builder = CaptchaHelper::generate();
     return response($builder->get())
         ->header('Content-Type', 'image/jpeg');
-})->name('captcha');
+})->middleware('throttle:30,1')->name('captcha');
 
 // ============================================
 // VERIFIKASI EMAIL ROUTES (Laravel Default)
@@ -126,36 +123,41 @@ Route::middleware(['auth'])->group(function () {
 // AUTH ROUTES (Login & Register)
 // ============================================
 Route::middleware('guest')->group(function () {
-    Route::post('/login', [AuthenticatedSessionController::class, 'store']);
+    Route::post('/login', [AuthenticatedSessionController::class, 'store'])
+        ->middleware('throttle:role-login');
 
     Route::get('/register', fn() => view('auth.register'))->name('register');
-    Route::post('/register', [RegisteredUserController::class, 'store']);
+    Route::post('/register', [RegisteredUserController::class, 'store'])
+        ->middleware('throttle:public-registration');
 
     Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
     Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
+        ->middleware('throttle:6,1')
         ->name('password.email');
     Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])
         ->name('password.reset');
     Route::post('/reset-password', [NewPasswordController::class, 'store'])
         ->name('password.store');
 
-    // Login Routes
-    Route::get('/login/pasien', fn() => view('auth.login-pasien'))->name('login.pasien');
-    Route::post('/login/pasien', [LoginController::class, 'loginPasien']);
-    
-    Route::get('/login/dokter', fn() => view('auth.login-dokter'))->name('login.dokter');
-    Route::post('/login/dokter', [LoginController::class, 'loginDokter']);
-    
-    Route::get('/login/admin', fn() => view('auth.login-admin'))->name('login.admin');
-    Route::post('/login/admin', [LoginController::class, 'loginAdmin']);
-    
-    Route::get('/login/perawat', fn() => view('auth.login-perawat'))->name('login.perawat');
-    Route::post('/login/perawat', [LoginController::class, 'loginPerawat']);
+    // Route lama tetap diarahkan ke form login tunggal agar tautan lama tidak rusak.
+    Route::redirect('/login/pasien', '/login')->name('login.pasien');
+    Route::redirect('/login/dokter', '/login')->name('login.dokter');
+    Route::redirect('/login/admin', '/login')->name('login.admin');
+    Route::redirect('/login/perawat', '/login')->name('login.perawat');
     
     // Register Routes
     Route::get('/register/pasien', fn() => view('auth.register-pasien'))->name('register.pasien');
-    Route::post('/register/pasien', [RegisteredUserController::class, 'storePasien']);
+    Route::post('/register/pasien', [RegisteredUserController::class, 'storePasien'])
+        ->middleware('throttle:public-registration');
+
+    Route::get('/register/dokter', fn() => view('auth.register-dokter'))->name('register.dokter');
+    Route::post('/register/dokter', [RegisteredUserController::class, 'storeDokter'])
+        ->middleware('throttle:public-registration');
+
+    Route::get('/register/perawat', fn() => view('auth.register-perawat'))->name('register.perawat');
+    Route::post('/register/perawat', [RegisteredUserController::class, 'storePerawat'])
+        ->middleware('throttle:public-registration');
 });
 
 // ============================================
@@ -176,13 +178,15 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/email-change/verify', [ProfileController::class, 'verifyEmailChange'])->name('profile.email-change.verify');
+    Route::post('/profile/email-change/resend', [ProfileController::class, 'resendEmailChange'])->name('profile.email-change.resend');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
 // ============================================
 // DASHBOARD ROUTES (DENGAN MIDDLEWARE AUTH + VERIFIED)
 // ============================================
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'throttle:120,1'])->group(function () {
     Route::get('/dashboard/admin', [DashboardController::class, 'admin'])
         ->name('dashboard.admin')
         ->middleware('role:admin');
@@ -220,6 +224,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 'berat_badan' => $pasien->berat_badan,
                 'tinggi_badan' => $pasien->tinggi_badan,
                 'catatan_perawat' => $pasien->catatan_perawat,
+                'poli_tujuan' => $pasien->poli_tujuan,
                 'status' => $pasien->status,
                 'created_at' => $pasien->created_at,
                 'dokter' => $pasien->dokter->name ?? null,
@@ -245,6 +250,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     
     // API untuk mengambil permintaan akses pasien
     Route::get('/api/akses-requests', [AksesController::class, 'getRequests'])->middleware('role:pasien');
+    Route::get('/api/dashboard/pasien', [DashboardController::class, 'pasienSummary'])->middleware('role:pasien');
+    Route::get('/api/dashboard/dokter', [DashboardController::class, 'dokterSummary'])->middleware('role:dokter');
+    Route::get('/api/dashboard/admin', [DashboardController::class, 'adminSummary'])->middleware('role:admin');
+    Route::get('/api/patient-accounts/search', [PasienController::class, 'searchRegisteredAccounts'])->middleware('role:perawat');
 });
 
 // ============================================
@@ -269,6 +278,7 @@ Route::middleware(['auth', 'verified', 'role:perawat'])->group(function () {
 Route::middleware(['auth', 'verified', 'role:dokter'])->group(function () {
     Route::get('/rekam-medis/create/{pasienId}', [RekamMedisController::class, 'create'])->name('rekam-medis.create');
     Route::post('/rekam-medis', [RekamMedisController::class, 'store'])->name('rekam-medis.store');
+    Route::get('/rekam-medis/saya', [RekamMedisController::class, 'doctorRecords'])->name('rekam-medis.doctor');
 });
 
 // Lihat semua rekam medis pasien (untuk dokter yang sudah dapat akses)
@@ -283,6 +293,10 @@ Route::middleware(['auth', 'verified', 'role:perawat,admin'])->get('/rekam-medis
 Route::middleware(['auth', 'verified'])->get('/rekam-medis/{id}/file/{type}', [RekamMedisController::class, 'downloadFile'])
     ->where('type', 'foto_rontgen|hasil_lab')
     ->name('rekam-medis.file');
+
+Route::middleware(['auth', 'verified'])->get('/rekam-medis/{id}/file/{type}/view', [RekamMedisController::class, 'viewFile'])
+    ->where('type', 'foto_rontgen|hasil_lab')
+    ->name('rekam-medis.file.view');
 
 // Show bisa diakses oleh semua role yang sudah login (otorisasi di controller)
 Route::middleware(['auth', 'verified'])->get('/rekam-medis/{id}', [RekamMedisController::class, 'show'])->name('rekam-medis.show');
@@ -313,15 +327,9 @@ Route::middleware(['auth', 'verified', 'role:pasien'])->group(function () {
 // ADMIN ROUTES (CRUD Data VK & User Management)
 // ============================================
 Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
-    // Registrasi role internal hanya boleh dilakukan admin.
-    Route::get('/register/dokter', fn() => view('auth.register-dokter'))->name('register.dokter');
-    Route::post('/register/dokter', [RegisteredUserController::class, 'storeDokter']);
-
+    // Registrasi admin tetap internal.
     Route::get('/register/admin', fn() => view('auth.register-admin'))->name('register.admin');
     Route::post('/register/admin', [RegisteredUserController::class, 'storeAdmin']);
-
-    Route::get('/register/perawat', fn() => view('auth.register-perawat'))->name('register.perawat');
-    Route::post('/register/perawat', [RegisteredUserController::class, 'storePerawat']);
     
     // Data VK Routes (CRUD)
     Route::prefix('data-vk')->group(function () {
@@ -334,7 +342,10 @@ Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
         Route::get('/{id}', [DataVKController::class, 'show'])->name('data-vk.show');
     });
     
-    // User Management (Delete User)
+    Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
+    Route::post('/users', [UserController::class, 'store'])->name('users.store');
+    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
     Route::delete('/users/{id}', [UserController::class, 'destroy'])->name('users.destroy');
 });
 

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -55,6 +55,7 @@
             margin: 15px 0;
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/app-theme.css') }}">
 </head>
 <body>
     <div class="verify-box">
@@ -78,7 +79,7 @@
         <div class="link" style="margin-top: 20px;">
             <a href="{{ url('/logout') }}" 
                onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                ← Logout
+                â† Logout
             </a>
             <form id="logout-form" method="POST" action="{{ url('/logout') }}" style="display: none;">
                 @csrf
@@ -87,3 +88,4 @@
     </div>
 </body>
 </html>
+

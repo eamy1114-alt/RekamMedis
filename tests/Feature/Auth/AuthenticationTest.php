@@ -17,13 +17,22 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_legacy_role_login_urls_redirect_to_the_single_login_form(): void
+    {
+        foreach (['pasien', 'dokter', 'perawat', 'admin'] as $role) {
+            $this->get("/login/{$role}")->assertRedirect('/login');
+        }
+    }
+
     public function test_users_can_authenticate_using_the_login_screen(): void
     {
         $user = User::factory()->create();
+        session(['captcha' => 'ABCD']);
 
         $response = $this->post('/login', [
-            'email' => $user->email,
+            'username' => $user->username,
             'password' => 'password',
+            'captcha' => 'ABCD',
         ]);
 
         $this->assertAuthenticated();
@@ -33,10 +42,12 @@ class AuthenticationTest extends TestCase
     public function test_users_can_not_authenticate_with_invalid_password(): void
     {
         $user = User::factory()->create();
+        session(['captcha' => 'ABCD']);
 
         $this->post('/login', [
-            'email' => $user->email,
+            'username' => $user->username,
             'password' => 'wrong-password',
+            'captcha' => 'ABCD',
         ]);
 
         $this->assertGuest();

@@ -102,7 +102,7 @@ class DataVKController extends Controller
         $data = DataVK::findOrFail($id);
         
         // Jika request dari AJAX
-        if (request()->ajax()) {
+        if (request()->ajax() || request()->expectsJson()) {
             return response()->json([
                 'id' => $data->id,
                 'tanggal' => $data->tanggal,

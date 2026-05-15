@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -91,6 +91,7 @@
             font-size: 14px;
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/app-theme.css') }}">
 </head>
 <body>
     <div class="register-box">
@@ -128,8 +129,10 @@
         </form>
 
         <div class="link">
-            <a href="{{ url('/home') }}">← Kembali ke Beranda</a>
+            <a href="{{ url('/home') }}">â† Kembali ke Beranda</a>
         </div>
     </div>
+    <script src="{{ asset('js/password-toggle.js') }}"></script>
 </body>
 </html>
+

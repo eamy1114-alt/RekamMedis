@@ -28,7 +28,7 @@ class AksesController extends Controller
         if (! $pasien->user_id) {
             $message = 'Pasien ini belum terhubung dengan akun pasien, sehingga akses tidak dapat disetujui.';
 
-            if ($request->ajax()) {
+            if ($request->ajax() || $request->expectsJson() || $request->isJson()) {
                 return response()->json(['message' => $message], 422);
             }
 
@@ -43,7 +43,7 @@ class AksesController extends Controller
         if (! $bolehMemintaAkses) {
             $message = 'Anda hanya dapat meminta akses untuk pasien yang menjadi tanggung jawab Anda.';
 
-            if ($request->ajax()) {
+            if ($request->ajax() || $request->expectsJson() || $request->isJson()) {
                 return response()->json(['message' => $message], 403);
             }
 
@@ -74,7 +74,7 @@ class AksesController extends Controller
                 $message = 'Permintaan akses masih menunggu persetujuan pasien.';
             }
             
-            if ($request->ajax()) {
+            if ($request->ajax() || $request->expectsJson() || $request->isJson()) {
                 return response()->json(['message' => $message], 400);
             }
             return back()->with('error', $message);
@@ -95,7 +95,7 @@ class AksesController extends Controller
         
         $this->logActivity('Meminta akses ke pasien ID: ' . $pasienId);
         
-        if ($request->ajax()) {
+        if ($request->ajax() || $request->expectsJson() || $request->isJson()) {
             return response()->json(['message' => 'Permintaan akses telah dikirim ke pasien.', 'success' => true]);
         }
         return back()->with('success', 'Permintaan akses telah dikirim ke pasien.');
@@ -111,6 +111,8 @@ class AksesController extends Controller
         if ($pasien->user_id != auth()->id()) {
             abort(403);
         }
+
+        abort_unless($akses->status === 'pending', 409, 'Permintaan akses sudah diproses.');
         
         $expiredAt = Carbon::now()->addMinutes($this->accessDuration);
         
@@ -133,6 +135,8 @@ class AksesController extends Controller
         if ($pasien->user_id != auth()->id()) {
             abort(403);
         }
+
+        abort_unless($akses->status === 'pending', 409, 'Permintaan akses sudah diproses.');
         
         $akses->update(['status' => 'denied']);
         
@@ -180,17 +184,29 @@ class AksesController extends Controller
     public function getRequests()
     {
         // Cari pasien berdasarkan user_id yang login
-        $pasien = Pasien::where('user_id', auth()->id())->first();
+        $pasienIds = Pasien::where('user_id', auth()->id())->pluck('id');
         
-        if (!$pasien) {
+        if ($pasienIds->isEmpty()) {
             return response()->json([]);
         }
         
-        // Ambil semua permintaan akses untuk pasien ini
-        $requests = AksesRekamMedis::where('pasien_id', $pasien->id)
+        $requests = AksesRekamMedis::whereIn('pasien_id', $pasienIds)
             ->where('status', 'pending')
             ->with('dokter', 'pasien')
-            ->get();
+            ->get()
+            ->map(function (AksesRekamMedis $akses) {
+                return [
+                    'id' => $akses->id,
+                    'created_at' => $akses->created_at,
+                    'dokter' => [
+                        'name' => $akses->dokter?->name,
+                        'poli' => $akses->dokter?->poli,
+                    ],
+                    'pasien' => [
+                        'keluhan' => $akses->pasien?->keluhan,
+                    ],
+                ];
+            });
         
         return response()->json($requests);
     }
@@ -219,8 +235,8 @@ class AksesController extends Controller
                     'dokter' => $item->dokter ? $item->dokter->name : null,
                     'foto_rontgen' => $item->foto_rontgen,
                     'hasil_lab' => $item->hasil_lab,
-                    'foto_rontgen_url' => $item->foto_rontgen ? route('rekam-medis.file', [$item->id, 'foto_rontgen']) : null,
-                    'hasil_lab_url' => $item->hasil_lab ? route('rekam-medis.file', [$item->id, 'hasil_lab']) : null,
+                    'foto_rontgen_url' => $item->foto_rontgen ? route('rekam-medis.file.view', [$item->id, 'foto_rontgen']) : null,
+                    'hasil_lab_url' => $item->hasil_lab ? route('rekam-medis.file.view', [$item->id, 'hasil_lab']) : null,
                 ];
             });
         

@@ -1,174 +1,87 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rekam Medis Pasien - Rekam Medis Digital</title>
-    <style>
-        body {
-            font-family: 'Poppins', sans-serif;
-            margin: 0;
-            background: linear-gradient(120deg, #e0f2f1, #b2dfdb);
-            color: #004d40;
-        }
-        header {
-            background: linear-gradient(90deg, #009688, #4db6ac);
-            color: white;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px 40px;
-        }
-        .nav-right a {
-            color: white;
-            text-decoration: none;
-            background: rgba(0,0,0,0.1);
-            padding: 8px 14px;
-            border-radius: 6px;
-        }
-        .container { display: flex; min-height: calc(100vh - 80px); }
-        .sidebar {
-            width: 260px;
-            background: white;
-            padding: 25px 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .profile-sidebar {
-            text-align: center;
-            border-bottom: 2px solid #b2dfdb;
-            padding-bottom: 20px;
-            width: 100%;
-        }
-        .profile-sidebar img {
-            width: 90px;
-            height: 90px;
-            border-radius: 50%;
-            border: 3px solid #009688;
-            margin-bottom: 10px;
-        }
-        .sidebar a {
-            display: block;
-            width: 100%;
-            padding: 10px 15px;
-            color: #004d40;
-            text-decoration: none;
-            border-radius: 6px;
-            margin-bottom: 8px;
-        }
-        .sidebar a:hover { background: #b2dfdb; }
-        .content { flex: 1; padding: 40px; }
-        .rekam-container {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            max-width: 800px;
-        }
-        .rekam-item { margin-top: 15px; }
-        label { font-weight: 600; color: #004d40; display: block; }
-        input, textarea {
-            width: 100%;
-            padding: 10px;
-            margin-top: 6px;
-            border-radius: 6px;
-            border: 1px solid #b2dfdb;
-        }
-        button {
-            background: #009688;
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            margin-top: 20px;
-        }
-        footer {
-            background: linear-gradient(90deg, #009688, #4db6ac);
-            color: white;
-            text-align: center;
-            padding: 12px;
-        }
-        @media (max-width: 768px) {
-            .container { flex-direction: column; }
-            .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; }
-        }
-    </style>
-</head>
-<body>
-    <header>
-        <h2>Rekam Medis Pasien</h2>
-        <div class="nav-right">
-            <a href="{{ url('/dashboard/dokter') }}">🏠 Dashboard</a>
-            <form method="POST" action="{{ url('/logout') }}" style="display:inline;">
+<x-role-shell title="Buat Rekam Medis" page-title="Buat Rekam Medis" active="doctor-records">
+    <div class="dashboard-grid">
+        <section class="surface-panel">
+            <form method="POST" action="{{ route('rekam-medis.store') }}" enctype="multipart/form-data" class="form-grid">
                 @csrf
-                <button type="submit" style="background:none; border:none; color:white; cursor:pointer;">🚪 Logout</button>
-            </form>
-        </div>
-    </header>
+                <input type="hidden" name="pasien_id" value="{{ $pasien->id }}">
 
-    <div class="container">
-        <div class="sidebar">
-            <div class="profile-sidebar">
-                <div aria-hidden="true" style="width:90px;height:90px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:#e0f2f1;border:3px solid #009688;font-size:38px;">👤</div>
-                <h4>dr. {{ auth()->user()->name ?? 'Eka Aditya' }}</h4>
-                <p>Poli Umum</p>
-            </div>
-            <a href="#">📋 Rekam Medis</a>
-            <a href="#">📄 Laporan</a>
-        </div>
+                @if($errors->any())
+                    <div class="alert alert-error">
+                        @foreach($errors->all() as $error)
+                            <div>{{ $error }}</div>
+                        @endforeach
+                    </div>
+                @endif
 
-        <div class="content">
-            <h2>Formulir Rekam Medis Pasien</h2>
-            <div class="rekam-container">
-                <form method="POST" action="{{ url('/rekam-medis') }}" enctype="multipart/form-data">
-                    @csrf
-                    <input type="hidden" name="pasien_id" value="{{ $pasien->id ?? '' }}">
-                    
-                    <div class="rekam-item">
+                <div class="form-grid two">
+                    <div class="form-group">
                         <label>Nama Pasien</label>
-                        <input type="text" value="{{ $pasien->nama_lengkap ?? '' }}" readonly>
+                        <div class="readonly-field">{{ $pasien->nama_lengkap }}</div>
                     </div>
-                    <div class="rekam-item">
-                        <label>Diagnosa *</label>
-                        <textarea name="diagnosa" required></textarea>
-                    </div>
-                    <div class="rekam-item">
-                        <label>Obat yang Diberikan *</label>
-                        <textarea name="obat" required></textarea>
-                    </div>
-                    <div class="rekam-item">
-                        <label>Alergi Pasien</label>
-                        <input type="text" name="alergi">
-                    </div>
-                    <div class="rekam-item">
-                        <label>Foto Rontgen / Scan (JPG, PNG)</label>
-                        <input type="file" name="foto_rontgen" accept="image/*">
-                    </div>
-                    <div class="rekam-item">
-                        <label>Hasil Lab (PDF)</label>
-                        <input type="file" name="hasil_lab" accept="application/pdf">
-                    </div>
-                    <div class="rekam-item">
+                    <div class="form-group">
                         <label>Nama Dokter</label>
-                        <input type="text" value="dr. {{ auth()->user()->name ?? 'Eka Aditya' }}" readonly>
+                        <div class="readonly-field">dr. {{ auth()->user()->name }}</div>
                     </div>
-                    <div class="rekam-item">
-                        <label>Rumah Sakit</label>
-                        <input type="text" name="rumah_sakit" value="RSUD Banyumas" required>
-                    </div>
-                    <div class="rekam-item">
-                        <label>Tanggal Pemeriksaan</label>
-                        <input type="date" name="tanggal_pemeriksaan" value="{{ date('Y-m-d') }}" required>
-                    </div>
-                    <button type="submit">💾 Simpan Rekam Medis</button>
-                </form>
-            </div>
-        </div>
-    </div>
+                </div>
 
-    <footer>
-        © 2025 Rekam Medis Digital | Data Kesehatan Anda Aman & Terlindungi
-    </footer>
-</body>
-</html>
+                <div class="form-group">
+                    <label for="diagnosa">Diagnosa</label>
+                    <textarea id="diagnosa" name="diagnosa" rows="4" required>{{ old('diagnosa') }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="obat">Obat yang Diberikan</label>
+                    <textarea id="obat" name="obat" rows="3" required>{{ old('obat') }}</textarea>
+                </div>
+
+                <div class="form-grid two">
+                    <div class="form-group">
+                        <label for="alergi">Alergi Pasien</label>
+                        <input id="alergi" type="text" name="alergi" value="{{ old('alergi') }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="tanggal_pemeriksaan">Tanggal Pemeriksaan</label>
+                        <input id="tanggal_pemeriksaan" type="date" name="tanggal_pemeriksaan" value="{{ old('tanggal_pemeriksaan', date('Y-m-d')) }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="rumah_sakit">Rumah Sakit</label>
+                        <input id="rumah_sakit" type="text" name="rumah_sakit" value="{{ old('rumah_sakit', 'RSUD Banyumas') }}" required>
+                    </div>
+                </div>
+
+                <div class="panel-grid two">
+                    <div class="form-group">
+                        <label for="foto_rontgen">Foto Rontgen / Scan</label>
+                        <input id="foto_rontgen" type="file" name="foto_rontgen" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label for="hasil_lab">Hasil Lab</label>
+                        <input id="hasil_lab" type="file" name="hasil_lab" accept="application/pdf">
+                    </div>
+                </div>
+
+                <div class="inline-actions">
+                    <button type="submit" class="btn btn-primary">Simpan Rekam Medis</button>
+                    <a href="{{ route('dashboard.dokter') }}" class="btn btn-secondary">Kembali</a>
+                </div>
+            </form>
+        </section>
+
+        <aside class="surface-panel">
+            <h3>Ringkasan pasien</h3>
+            <div class="summary-list">
+                <div>
+                    <span class="muted">Usia</span>
+                    <strong>{{ $pasien->usia }} tahun</strong>
+                </div>
+                <div>
+                    <span class="muted">Status</span>
+                    <strong>{{ ucfirst($pasien->status) }}</strong>
+                </div>
+                <div>
+                    <span class="muted">Catatan perawat</span>
+                    <strong>{{ $pasien->catatan_perawat ?: '-' }}</strong>
+                </div>
+            </div>
+        </aside>
+    </div>
+</x-role-shell>

@@ -90,20 +90,19 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
         
-        // Nama lengkap dienkripsi, jadi relasi pasien harus memakai user_id.
-        $dataPasien = Pasien::where('user_id', $user->id)->first();
+        $dataPasien = Pasien::where('user_id', $user->id)->latest()->first();
+        $pasienIds = Pasien::where('user_id', $user->id)->pluck('id');
         
         $rekamMedis = [];
-        if ($dataPasien) {
-            $rekamMedis = RekamMedis::where('pasien_id', $dataPasien->id)
+        if ($pasienIds->isNotEmpty()) {
+            $rekamMedis = RekamMedis::whereIn('pasien_id', $pasienIds)
                 ->with('dokter')
                 ->latest()
                 ->get();
         }
         
-        // Akses requests untuk pasien (permintaan dari dokter)
-        $aksesRequests = AksesRekamMedis::when($dataPasien, function ($query) use ($dataPasien) {
-                $query->where('pasien_id', $dataPasien->id);
+        $aksesRequests = AksesRekamMedis::when($pasienIds->isNotEmpty(), function ($query) use ($pasienIds) {
+                $query->whereIn('pasien_id', $pasienIds);
             }, function ($query) {
                 $query->whereKey(-1);
             })
@@ -117,5 +116,92 @@ class DashboardController extends Controller
             ->get();
         
         return view('dashboard.pasien', compact('rekamMedis', 'aksesRequests', 'riwayatKeluhan', 'dataPasien'));
+    }
+
+    public function adminSummary()
+    {
+        return response()->json([
+            'totalUsers' => User::count(),
+            'totalDokter' => User::where('role', 'dokter')->count(),
+            'totalPerawat' => User::where('role', 'perawat')->count(),
+            'totalPasienUser' => User::where('role', 'pasien')->count(),
+            'totalPasiens' => Pasien::count(),
+            'totalRekamMedis' => RekamMedis::count(),
+            'totalDataVK' => DataVK::count(),
+            'totalLogs' => LogAktivitas::count(),
+        ]);
+    }
+
+    public function dokterSummary()
+    {
+        $antrianPasien = Pasien::where('status', 'diproses')
+            ->where('dokter_id', auth()->id())
+            ->latest()
+            ->get()
+            ->map(function (Pasien $pasien) {
+                $akses = AksesRekamMedis::where('dokter_id', auth()->id())
+                    ->where('pasien_id', $pasien->id)
+                    ->first();
+
+                $hasActiveAccess = $akses?->isActive() ?? false;
+
+                return [
+                    'id' => $pasien->id,
+                    'nama_lengkap' => $pasien->nama_lengkap,
+                    'usia' => $pasien->usia,
+                    'tekanan_darah' => $pasien->tekanan_darah,
+                    'suhu' => $pasien->suhu,
+                    'keluhan' => $pasien->keluhan,
+                    'catatan_perawat' => $pasien->catatan_perawat,
+                    'status' => $pasien->status,
+                    'created_at' => $pasien->created_at,
+                    'has_active_access' => $hasActiveAccess,
+                    'access_status' => $akses?->status,
+                    'patient_has_account' => $pasien->user_id !== null,
+                ];
+            });
+
+        return response()->json([
+            'totalPasien' => Pasien::where('dokter_id', auth()->id())->count(),
+            'totalRekamMedis' => RekamMedis::where('dokter_id', auth()->id())->count(),
+            'antrianPasien' => $antrianPasien,
+        ]);
+    }
+
+    public function pasienSummary()
+    {
+        $pasienIds = Pasien::where('user_id', auth()->id())->pluck('id');
+
+        return response()->json([
+            'summary' => [
+                'totalKunjungan' => RekamMedis::whereIn('pasien_id', $pasienIds)->count(),
+                'keluhanAktif' => Pasien::where('user_id', auth()->id())
+                    ->whereIn('status', ['menunggu', 'diproses'])
+                    ->count(),
+                'permintaanAkses' => AksesRekamMedis::whereIn('pasien_id', $pasienIds)
+                    ->where('status', 'pending')
+                    ->count(),
+            ],
+            'rekamMedis' => RekamMedis::whereIn('pasien_id', $pasienIds)
+                ->with('dokter')
+                ->latest()
+                ->limit(10)
+                ->get()
+                ->map(fn (RekamMedis $rekamMedis) => [
+                    'id' => $rekamMedis->id,
+                    'tanggal_pemeriksaan' => $rekamMedis->tanggal_pemeriksaan,
+                    'rumah_sakit' => $rekamMedis->rumah_sakit,
+                    'dokter' => $rekamMedis->dokter?->name,
+                ]),
+            'riwayatKeluhan' => Pasien::where('user_id', auth()->id())
+                ->latest()
+                ->limit(5)
+                ->get()
+                ->map(fn (Pasien $pasien) => [
+                    'created_at' => $pasien->created_at,
+                    'keluhan' => $pasien->keluhan,
+                    'status' => $pasien->status,
+                ]),
+        ]);
     }
 }

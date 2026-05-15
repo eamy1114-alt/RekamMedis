@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -72,6 +72,7 @@
             cursor: pointer;
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/app-theme.css') }}">
 </head>
 <body>
     <div class="login-box">
@@ -88,11 +89,11 @@
             <label>Password</label>
             <input type="password" name="password" placeholder="Masukkan password" required>
 
-            <!-- 🔥 CAPTCHA -->
+            <!-- ðŸ”¥ CAPTCHA -->
             <label>Kode Keamanan *</label>
             <div class="captcha-container">
                 <img src="{{ url('/captcha') }}" alt="Captcha" id="captcha-img" class="captcha-img">
-                <button type="button" class="refresh-btn" onclick="refreshCaptcha()">🔄 Refresh</button>
+                <button type="button" class="refresh-btn" onclick="refreshCaptcha()">ðŸ”„ Refresh</button>
             </div>
             <input type="text" name="captcha" placeholder="Masukkan kode di atas" required>
             @error('captcha')
@@ -102,7 +103,7 @@
             <button type="submit">Masuk</button>
         </form>
         <div class="link">
-            <a href="{{ url('/home') }}">← Kembali ke Beranda</a>
+            <a href="{{ url('/home') }}">â† Kembali ke Beranda</a>
         </div>
     </div>
 
@@ -111,5 +112,7 @@
             document.getElementById('captcha-img').src = "{{ url('/captcha') }}?" + Math.random();
         }
     </script>
+    <script src="{{ asset('js/password-toggle.js') }}"></script>
 </body>
 </html>
+

@@ -6,7 +6,7 @@
 <div class="py-8 px-4">
     <div class="max-w-3xl mx-auto">
         <div class="card-custom">
-            <h2 class="text-2xl font-bold text-teal-700 mb-6">➕ Tambah Data VK</h2>
+            <h2 class="text-2xl font-bold text-teal-700 mb-6">Tambah Data VK</h2>
             
             <form method="POST" action="{{ route('data-vk.store') }}">
                 @csrf
@@ -23,7 +23,7 @@
                     <div><label class="font-semibold">Penolong Persalinan</label><input type="text" name="penolong_persalinan" class="w-full border rounded-lg p-2"></div>
                 </div>
                 <div class="flex gap-3 mt-6">
-                    <button type="submit" class="btn-teal">💾 Simpan</button>
+                    <button type="submit" class="btn-teal">Simpan</button>
                     <a href="{{ route('data-vk.index') }}" class="bg-gray-500 text-white px-4 py-2 rounded-lg">Batal</a>
                 </div>
             </form>

@@ -16,7 +16,7 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'required',
@@ -26,6 +26,25 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
+
+        if ($this->user()->role === 'pasien') {
+            $rules['username'] = [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique(User::class)->ignore($this->user()->id),
+            ];
+            $rules['nik'] = [
+                'nullable',
+                'string',
+                'size:16',
+                Rule::unique(User::class)->ignore($this->user()->id),
+            ];
+            $rules['tanggal_lahir'] = ['nullable', 'date'];
+        }
+
+        return $rules;
     }
 }

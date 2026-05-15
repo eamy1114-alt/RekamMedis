@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -108,29 +108,24 @@
             .dropdown-content { position: relative; background: #e0f2f1; }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/app-theme.css') }}">
 </head>
-<body>
+<body class="landing-page">
     <header>
         <div class="logo">
             <h2>Rekam Medis Digital</h2>
         </div>
-        <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+        <button class="menu-toggle" onclick="toggleMenu()">â˜°</button>
         <nav class="navbar" id="navbar">
             <div class="dropdown">
-                <button class="dropbtn" onclick="toggleDropdown(this)">Registrasi ▼</button>
+                <button class="dropbtn" onclick="toggleDropdown(this)">Registrasi â–¼</button>
                 <div class="dropdown-content">
                     <a href="{{ url('/register/pasien') }}">Pasien</a>
+                    <a href="{{ url('/register/dokter') }}">Dokter</a>
+                    <a href="{{ url('/register/perawat') }}">Perawat</a>
                 </div>
             </div>
-            <div class="dropdown">
-                <button class="dropbtn" onclick="toggleDropdown(this)">Login ▼</button>
-                <div class="dropdown-content">
-                    <a href="{{ url('/login/pasien') }}">Pasien</a>
-                    <a href="{{ url('/login/dokter') }}">Dokter</a>
-                    <a href="{{ url('/login/perawat') }}">Perawat</a>
-                    <a href="{{ url('/login/admin') }}">Admin</a>
-                </div>
-            </div>
+            <a href="{{ route('login') }}">Login</a>
         </nav>
     </header>
 
@@ -163,3 +158,5 @@
     </script>
 </body>
 </html>
+
+

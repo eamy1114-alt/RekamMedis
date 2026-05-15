@@ -6,7 +6,7 @@
 <div class="py-8 px-4">
     <div class="max-w-7xl mx-auto">
         <div class="flex justify-between items-center mb-6">
-            <h2 class="text-2xl font-bold text-teal-700">📊 Data Tindakan & Persalinan VK</h2>
+            <h2 class="text-2xl font-bold text-teal-700">Data Tindakan dan Persalinan VK</h2>
             <a href="{{ route('data-vk.create') }}" class="btn-teal">+ Tambah Data</a>
         </div>
 

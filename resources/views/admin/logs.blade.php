@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -198,19 +198,20 @@
             th, td { font-size: 12px; padding: 8px; }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/app-theme.css') }}">
 </head>
 <body>
     <div class="container">
         <div class="header-actions">
             <div>
-                <h2>📝 Log Aktivitas</h2>
+                <h2>ðŸ“ Log Aktivitas</h2>
                 <p class="subtitle">Catatan semua aktivitas user dalam sistem</p>
             </div>
             <div style="display: flex; gap: 10px;">
-                <a href="{{ url('/dashboard/admin') }}" class="btn btn-primary">← Kembali ke Dashboard</a>
-                <button onclick="openClearModal()" class="btn btn-danger">🗑️ Hapus Semua</button>
-                <button onclick="openDateModal()" class="btn btn-warning">📅 Hapus by Tanggal</button>
-                <button onclick="openUserModal()" class="btn btn-warning">👤 Hapus by User</button>
+                <a href="{{ url('/dashboard/admin') }}" class="btn btn-primary">â† Kembali ke Dashboard</a>
+                <button onclick="openClearModal()" class="btn btn-danger">ðŸ—‘ï¸ Hapus Semua</button>
+                <button onclick="openDateModal()" class="btn btn-warning">ðŸ“… Hapus by Tanggal</button>
+                <button onclick="openUserModal()" class="btn btn-warning">ðŸ‘¤ Hapus by User</button>
             </div>
         </div>
 
@@ -260,8 +261,8 @@
                 </select>
             </div>
             <div class="filter-group" style="justify-content: flex-end;">
-                <button type="submit" class="btn btn-primary">🔍 Filter</button>
-                <a href="{{ url('/logs') }}" class="btn btn-warning">↺ Reset</a>
+                <button type="submit" class="btn btn-primary">ðŸ” Filter</button>
+                <a href="{{ url('/logs') }}" class="btn btn-warning">â†º Reset</a>
             </div>
         </form>
 
@@ -301,7 +302,7 @@
                     @empty
                     <tr>
                         <td colspan="7" style="text-align: center; padding: 40px;">
-                            📭 Belum ada log aktivitas
+                            ðŸ“­ Belum ada log aktivitas
                         </td>
                     </tr>
                     @endforelse
@@ -318,7 +319,7 @@
     <div id="clearModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>🗑️ Hapus Semua Log</h3>
+                <h3>ðŸ—‘ï¸ Hapus Semua Log</h3>
                 <span class="close-modal" onclick="closeModal('clearModal')">&times;</span>
             </div>
             <p>Yakin ingin menghapus <strong>SEMUA</strong> log aktivitas?</p>
@@ -337,7 +338,7 @@
     <div id="dateModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>📅 Hapus Log by Tanggal</h3>
+                <h3>ðŸ“… Hapus Log by Tanggal</h3>
                 <span class="close-modal" onclick="closeModal('dateModal')">&times;</span>
             </div>
             <form method="POST" action="{{ url('/logs/delete-by-date') }}">
@@ -358,7 +359,7 @@
     <div id="userModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>👤 Hapus Log by User</h3>
+                <h3>ðŸ‘¤ Hapus Log by User</h3>
                 <span class="close-modal" onclick="closeModal('userModal')">&times;</span>
             </div>
             <form method="POST" action="{{ url('/logs/delete-by-user') }}">
@@ -384,7 +385,7 @@
     <div id="detailModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>📋 Detail Log</h3>
+                <h3>ðŸ“‹ Detail Log</h3>
                 <span class="close-modal" onclick="closeModal('detailModal')">&times;</span>
             </div>
             <pre id="detailContent" style="white-space: pre-wrap; word-wrap: break-word; background: #f5f5f5; padding: 15px; border-radius: 8px; max-height: 400px; overflow: auto;"></pre>
@@ -415,3 +416,5 @@
     </script>
 </body>
 </html>
+
+

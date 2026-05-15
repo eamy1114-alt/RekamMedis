@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -253,30 +253,37 @@
             .data-table th, .data-table td { padding: 8px; }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/dashboard-system.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app-theme.css') }}">
 </head>
 <body>
     <header>
-        <h2>🏥 Dashboard Admin</h2>
-        <div>👑 {{ auth()->user()->name ?? 'Administrator' }}</div>
+        <h2>Dashboard Admin</h2>
+        <div>{{ auth()->user()->name ?? 'Administrator' }}</div>
     </header>
 
     <div class="dashboard-container">
         <!-- Sidebar -->
         <div class="sidebar">
             <div class="profile-sidebar">
-                <div aria-hidden="true" style="width:90px;height:90px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:#e0f2f1;border:3px solid #009688;font-size:38px;">👤</div>
+                @if(auth()->user()->profile_photo_url)
+                    <img src="{{ auth()->user()->profile_photo_url }}" alt="Foto profil {{ auth()->user()->name }}" class="profile-avatar is-image">
+                @else
+                    <div class="profile-avatar" aria-hidden="true">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</div>
+                @endif
                 <h4>{{ auth()->user()->name ?? 'Administrator' }}</h4>
                 <p>Super Admin</p>
             </div>
             <ul class="sidebar-menu">
-                <li><a href="#" onclick="showTab('dashboard')" class="active" id="tab-dashboard">📊 Dashboard</a></li>
-                <li><a href="#" onclick="showTab('data-vk')" id="tab-data-vk">📋 Data VK</a></li>
-                <li><a href="#" onclick="showTab('users')" id="tab-users">👥 Manajemen User</a></li>
-                <li><a href="#" onclick="showTab('logs')" id="tab-logs">📝 Log Aktivitas</a></li>
+                <li><a href="#" onclick="showTab('dashboard')" class="active" id="tab-dashboard">Dashboard</a></li>
+                <li><a href="#" onclick="showTab('data-vk')" id="tab-data-vk">Data VK</a></li>
+                <li><a href="#" onclick="showTab('users')" id="tab-users">Manajemen User</a></li>
+                <li><a href="#" onclick="showTab('logs')" id="tab-logs">Log Aktivitas</a></li>
+                <li><a href="{{ route('profile.edit') }}">Profil</a></li>
             </ul>
             <form method="POST" action="{{ url('/logout') }}">
                 @csrf
-                <button type="submit" class="logout-btn">🚪 Logout</button>
+                <button type="submit" class="logout-btn">Logout</button>
             </form>
         </div>
 
@@ -284,54 +291,46 @@
         <div class="content">
             <!-- Tab Dashboard -->
             <div id="dashboard-tab" class="tab-pane active">
-                <h2 style="margin-bottom: 20px;">📊 Dashboard Statistik</h2>
+                <h2 style="margin-bottom: 20px;">Ringkasan Sistem</h2>
                 
                 <div class="stats-grid">
                     <div class="stat-card">
-                        <div class="icon">👥</div>
-                        <div class="value">{{ $totalUsers ?? 0 }}</div>
+                        <div class="value" data-stat="totalUsers">{{ $totalUsers ?? 0 }}</div>
                         <div class="label">Total User</div>
                     </div>
                     <div class="stat-card">
-                        <div class="icon">👨‍⚕️</div>
-                        <div class="value">{{ $totalDokter ?? 0 }}</div>
+                        <div class="value" data-stat="totalDokter">{{ $totalDokter ?? 0 }}</div>
                         <div class="label">Dokter</div>
                     </div>
                     <div class="stat-card">
-                        <div class="icon">👩‍⚕️</div>
-                        <div class="value">{{ $totalPerawat ?? 0 }}</div>
+                        <div class="value" data-stat="totalPerawat">{{ $totalPerawat ?? 0 }}</div>
                         <div class="label">Perawat</div>
                     </div>
                     <div class="stat-card">
-                        <div class="icon">👤</div>
-                        <div class="value">{{ $totalPasien ?? 0 }}</div>
+                        <div class="value" data-stat="totalPasienUser">{{ $totalPasienUser ?? 0 }}</div>
                         <div class="label">Pasien</div>
                     </div>
                     <div class="stat-card">
-                        <div class="icon">📋</div>
-                        <div class="value">{{ $totalPasiens ?? 0 }}</div>
+                        <div class="value" data-stat="totalPasiens">{{ $totalPasiens ?? 0 }}</div>
                         <div class="label">Data Pasien</div>
                     </div>
                     <div class="stat-card">
-                        <div class="icon">📝</div>
-                        <div class="value">{{ $totalRekamMedis ?? 0 }}</div>
+                        <div class="value" data-stat="totalRekamMedis">{{ $totalRekamMedis ?? 0 }}</div>
                         <div class="label">Rekam Medis</div>
                     </div>
                     <div class="stat-card">
-                        <div class="icon">🤰</div>
-                        <div class="value">{{ $totalDataVK ?? 0 }}</div>
+                        <div class="value" data-stat="totalDataVK">{{ $totalDataVK ?? 0 }}</div>
                         <div class="label">Data VK</div>
                     </div>
                     <div class="stat-card">
-                        <div class="icon">📊</div>
-                        <div class="value">{{ $totalLogs ?? 0 }}</div>
+                        <div class="value" data-stat="totalLogs">{{ $totalLogs ?? 0 }}</div>
                         <div class="label">Log Aktivitas</div>
                     </div>
                 </div>
 
                 <!-- Data VK Terbaru -->
-                <div style="background: white; border-radius: 12px; padding: 20px; margin-top: 20px;">
-                    <h3 style="margin-bottom: 15px;">📋 Data VK Terbaru</h3>
+                <div class="data-panel" style="margin-top: 20px;">
+                    <h3 style="margin-bottom: 15px;">Data VK Terbaru</h3>
                     <div style="overflow-x: auto;">
                         <table class="data-table">
                             <thead>
@@ -358,8 +357,8 @@
             <!-- Tab Data VK (CRUD) -->
             <div id="data-vk-tab" class="tab-pane">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                    <h2>📋 Manajemen Data VK</h2>
-                    <button class="btn btn-primary" onclick="openModal('addVKModal')">+ Tambah Data VK</button>
+                    <h2>Manajemen Data VK</h2>
+                    <button class="btn btn-primary" onclick="openModal('addVKModal')">Tambah Data VK</button>
                 </div>
 
                 <!-- Search & Filter -->
@@ -380,7 +379,7 @@
                 </div>
 
                 <!-- Table Data VK -->
-                <div style="background: white; border-radius: 12px; overflow-x: auto;">
+                <div class="data-panel" style="overflow-x: auto;">
                     <table class="data-table" id="vkTable">
                         <thead>
                             <tr>
@@ -414,7 +413,10 @@
 
             <!-- Tab Manajemen User -->
             <div id="users-tab" class="tab-pane">
-                <h2 style="margin-bottom: 20px;">👥 Manajemen User</h2>
+                <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+                    <a href="{{ route('users.create') }}" class="btn btn-primary">+ Tambah User</a>
+                </div>
+                <h2 style="margin-bottom: 20px;">Manajemen User</h2>
                 
                 <div class="search-bar">
                     <input type="text" id="searchUser" placeholder="Cari username atau nama..." onkeyup="filterUser()">
@@ -427,10 +429,10 @@
                     </select>
                 </div>
 
-                <div style="background: white; border-radius: 12px; overflow-x: auto;">
+                <div class="data-panel" style="overflow-x: auto;">
                     <table class="data-table" id="userTable">
                         <thead>
-                            <tr><th>No</th><th>Nama</th><th>Username</th><th>Email</th><th>Role</th><th>ID Dokter</th><th>Poli</th><th>Aksi</th></tr>
+                            <tr><th>No</th><th>Nama</th><th>Username</th><th>Email</th><th>Role</th><th>ID Staff</th><th>Poli</th><th>Status Email</th><th>Aksi</th></tr>
                         </thead>
                         <tbody>
                             @foreach($users ?? [] as $index => $user)
@@ -442,7 +444,9 @@
                                 <td><span style="background: #e0f2f1; padding: 4px 8px; border-radius: 20px;">{{ $user->role }}</span></td>
                                 <td>{{ $user->id_dokter ?? '-' }}</td>
                                 <td>{{ $user->poli ?? '-' }}</td>
+                                <td>{{ $user->hasVerifiedEmail() ? 'Terverifikasi' : 'Belum verifikasi' }}</td>
                                 <td>
+                                    <a class="btn btn-edit" href="{{ route('users.edit', $user) }}">Edit</a>
                                     <button class="btn btn-delete" onclick="deleteUser({{ $user->id }})">Hapus</button>
                                 </td>
                             </tr>
@@ -454,14 +458,14 @@
 
             <!-- Tab Log Aktivitas -->
             <div id="logs-tab" class="tab-pane">
-                <h2 style="margin-bottom: 20px;">📝 Log Aktivitas</h2>
+                <h2 style="margin-bottom: 20px;">Log Aktivitas</h2>
                 
                 <div class="search-bar">
                     <input type="text" id="searchLog" placeholder="Cari aktivitas..." onkeyup="filterLog()">
                     <input type="date" id="filterDate" onchange="filterLog()">
                 </div>
 
-                <div style="background: white; border-radius: 12px; overflow-x: auto;">
+                <div class="data-panel" style="overflow-x: auto;">
                     <table class="data-table" id="logTable">
                         <thead>
                             <tr><th>No</th><th>Waktu</th><th>User</th><th>Aktivitas</th><th>IP Address</th><th>Detail</th></tr>
@@ -491,7 +495,7 @@
     <div id="addVKModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>➕ Tambah Data VK</h3>
+                <h3>Tambah Data VK</h3>
                 <span class="close-modal" onclick="closeModal('addVKModal')">&times;</span>
             </div>
             <form id="addVKForm" method="POST" action="{{ url('/data-vk') }}">
@@ -553,7 +557,7 @@
     <div id="editVKModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>✏️ Edit Data VK</h3>
+                <h3>Edit Data VK</h3>
                 <span class="close-modal" onclick="closeModal('editVKModal')">&times;</span>
             </div>
             <form id="editVKForm" method="POST">
@@ -631,7 +635,9 @@
         
         // Edit VK
         function editVK(id) {
-            fetch(`/data-vk/${id}/edit`)
+            fetch(`/data-vk/${id}/edit`, {
+                headers: { 'Accept': 'application/json' }
+            })
                 .then(response => response.json())
                 .then(data => {
                     document.getElementById('edit_tanggal').value = data.tanggal;
@@ -733,6 +739,22 @@
                 event.target.style.display = 'none';
             }
         }
+
+        function refreshAdminSummary() {
+            fetch('/api/dashboard/admin')
+                .then(response => response.json())
+                .then(data => {
+                    Object.entries(data).forEach(([key, value]) => {
+                        const el = document.querySelector(`[data-stat="${key}"]`);
+                        if (el) el.textContent = value;
+                    });
+                })
+                .catch(error => console.error('Gagal memuat ringkasan admin:', error));
+        }
+
+        setInterval(refreshAdminSummary, 10000);
     </script>
 </body>
 </html>
+
+

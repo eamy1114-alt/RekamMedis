@@ -1,114 +1,106 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Detail Rekam Medis - Rekam Medis Digital</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Poppins', sans-serif;
-            background: linear-gradient(120deg, #e0f2f1, #b2dfdb);
-            color: #004d40;
-            min-height: 100vh;
-        }
-        header {
-            background: linear-gradient(90deg, #009688, #4db6ac);
-            color: white;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px 30px;
-        }
-        .container { max-width: 800px; margin: 40px auto; padding: 20px; }
-        .card {
-            background: white;
-            border-radius: 12px;
-            padding: 30px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-        h2 { color: #00796b; margin-bottom: 20px; border-bottom: 2px solid #b2dfdb; padding-bottom: 10px; }
-        .info { margin-bottom: 15px; }
-        .info strong { display: inline-block; width: 140px; color: #004d40; }
-        .btn {
-            background: #00796b;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
-            margin-top: 20px;
-        }
-        .btn-warning {
-            background: #ffb74d;
-        }
-        .btn-warning:hover {
-            background: #f57c00;
-        }
-        .btn:hover { background: #004d40; }
-        footer {
-            background: linear-gradient(90deg, #009688, #4db6ac);
-            color: white;
-            text-align: center;
-            padding: 12px;
-            margin-top: 40px;
-        }
-    </style>
-</head>
-<body>
-    <header>
-        <h2>📋 Detail Rekam Medis</h2>
-        <div>
-            {{ auth()->user()->name }}
-            <form method="POST" action="{{ url('/logout') }}" style="display:inline;">
-                @csrf
-                <button type="submit" style="background:none; border:none; color:white; cursor:pointer;">Logout</button>
-            </form>
-        </div>
-    </header>
+@php
+    $activePage = match (auth()->user()->role) {
+        'dokter' => 'doctor-records',
+        'pasien' => 'my-records',
+        default => 'dashboard',
+    };
+@endphp
 
-    <div class="container">
-        <div class="card">
-            <h2>Rekam Medis Pasien</h2>
-            
-            <div class="info"><strong>Tanggal Pemeriksaan:</strong> {{ \Carbon\Carbon::parse($rekamMedis->tanggal_pemeriksaan)->format('d F Y') }}</div>
-            <div class="info"><strong>Nama Pasien:</strong> {{ $rekamMedis->pasien->nama_lengkap ?? '-' }}</div>
-            <div class="info"><strong>Usia:</strong> {{ $rekamMedis->pasien->usia ?? '-' }} tahun</div>
-            <div class="info"><strong>Jenis Kelamin:</strong> {{ $rekamMedis->pasien->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}</div>
-            <div class="info"><strong>Diagnosa:</strong> {{ $rekamMedis->diagnosa }}</div>
-            <div class="info"><strong>Obat:</strong> {{ $rekamMedis->obat }}</div>
-            <div class="info"><strong>Alergi:</strong> {{ $rekamMedis->alergi ?? 'Tidak ada' }}</div>
-            <div class="info"><strong>Rumah Sakit:</strong> {{ $rekamMedis->rumah_sakit }}</div>
-            <div class="info"><strong>Dokter:</strong> {{ $rekamMedis->dokter->name ?? '-' }}</div>
-            
-            <!-- Foto Rontgen -->
-            @if($rekamMedis->foto_rontgen)
-            <div class="info"><strong>Foto Rontgen:</strong></div>
-            <a href="{{ route('rekam-medis.file', [$rekamMedis->id, 'foto_rontgen']) }}" target="_blank" class="btn btn-warning">
-                📷 Lihat Rontgen
-            </a>
-            <br>
+<x-role-shell title="Detail Rekam Medis" page-title="Detail Rekam Medis" :active="$activePage">
+    <div class="dashboard-grid">
+        <section class="dashboard-stack">
+            <article class="surface-panel">
+                <h2>Ringkasan pemeriksaan</h2>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span>Tanggal pemeriksaan</span>
+                        <strong>{{ \Carbon\Carbon::parse($rekamMedis->tanggal_pemeriksaan)->format('d F Y') }}</strong>
+                    </div>
+                    <div class="detail-item">
+                        <span>Rumah sakit</span>
+                        <strong>{{ $rekamMedis->rumah_sakit }}</strong>
+                    </div>
+                    <div class="detail-item">
+                        <span>Pasien</span>
+                        <strong>{{ $rekamMedis->pasien->nama_lengkap ?? '-' }}</strong>
+                    </div>
+                    <div class="detail-item">
+                        <span>Dokter</span>
+                        <strong>{{ $rekamMedis->dokter->name ?? '-' }}</strong>
+                    </div>
+                    <div class="detail-item">
+                        <span>Usia</span>
+                        <strong>{{ $rekamMedis->pasien->usia ?? '-' }} tahun</strong>
+                    </div>
+                    <div class="detail-item">
+                        <span>Jenis kelamin</span>
+                        <strong>{{ ($rekamMedis->pasien->jenis_kelamin ?? null) === 'L' ? 'Laki-laki' : 'Perempuan' }}</strong>
+                    </div>
+                    <div class="detail-item full">
+                        <span>Diagnosa</span>
+                        <p>{{ $rekamMedis->diagnosa }}</p>
+                    </div>
+                    <div class="detail-item full">
+                        <span>Obat</span>
+                        <p>{{ $rekamMedis->obat }}</p>
+                    </div>
+                    <div class="detail-item full">
+                        <span>Alergi</span>
+                        <p>{{ $rekamMedis->alergi ?? 'Tidak ada' }}</p>
+                    </div>
+                </div>
+            </article>
+
+            @if($rekamMedis->foto_rontgen || $rekamMedis->hasil_lab)
+                <article class="surface-panel">
+                    <h2>Lampiran medis</h2>
+                    <div class="attachment-grid">
+                        @if($rekamMedis->foto_rontgen)
+                            <div>
+                                <img src="{{ route('rekam-medis.file.view', [$rekamMedis->id, 'foto_rontgen']) }}" alt="Foto rontgen" style="width:100%;border-radius:8px;border:1px solid #d9e3df;">
+                                <div class="inline-actions" style="margin-top:12px;">
+                                    <a href="{{ route('rekam-medis.file.view', [$rekamMedis->id, 'foto_rontgen']) }}" target="_blank" class="btn btn-primary">Lihat Rontgen</a>
+                                </div>
+                            </div>
+                        @endif
+
+                        @if($rekamMedis->hasil_lab)
+                            <div>
+                                <h3 style="margin-bottom:12px;">Pratinjau Hasil Lab</h3>
+                                @if($hasilLabPreviewDataUrl)
+                                    <iframe class="attachment-frame" src="{{ $hasilLabPreviewDataUrl }}" title="Hasil lab"></iframe>
+                                @else
+                                    <div class="readonly-field">Pratinjau PDF tidak tersedia.</div>
+                                @endif
+                                <div class="inline-actions" style="margin-top:12px;">
+                                    <a href="{{ route('rekam-medis.file.view', [$rekamMedis->id, 'hasil_lab']) }}" target="_blank" class="btn btn-primary">Lihat Hasil Lab</a>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                </article>
             @endif
-            
-            <!-- Hasil Lab -->
-            @if($rekamMedis->hasil_lab)
-            <div class="info"><strong>Hasil Lab:</strong></div>
-            <a href="{{ route('rekam-medis.file', [$rekamMedis->id, 'hasil_lab']) }}" target="_blank" class="btn btn-warning">
-                📄 Download Hasil Lab (PDF)
-            </a>
-            @endif
-            
-            <div style="margin-top: 25px;">
-                <a href="{{ url()->previous() }}" class="btn">← Kembali</a>
+        </section>
+
+        <aside class="surface-panel">
+            <h3>Navigasi cepat</h3>
+            <div class="summary-list">
+                <div>
+                    <span class="muted">Kembali</span>
+                    <a href="{{ url()->previous() }}">Halaman sebelumnya</a>
+                </div>
+                @if(auth()->user()->role === 'dokter')
+                    <div>
+                        <span class="muted">Rekam medis saya</span>
+                        <a href="{{ route('rekam-medis.doctor') }}">Buka</a>
+                    </div>
+                @elseif(auth()->user()->role === 'pasien')
+                    <div>
+                        <span class="muted">Rekam medis saya</span>
+                        <a href="{{ route('rekam-medis.my') }}">Buka</a>
+                    </div>
+                @endif
             </div>
-        </div>
+        </aside>
     </div>
-
-    <footer>
-        © 2025 Rekam Medis Digital | Data Kesehatan Anda Aman & Terlindungi | Enkripsi AES-256
-    </footer>
-</body>
-</html>
+</x-role-shell>

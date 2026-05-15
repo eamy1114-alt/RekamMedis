@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -157,16 +157,18 @@
             .content { padding: 20px; }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/dashboard-system.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app-theme.css') }}">
 </head>
 <body>
 
     <div class="header">
-        <h2>🏥 Dashboard Pasien</h2>
+        <h2>Dashboard Pasien</h2>
         <div class="header-right">
-            <a href="#" id="notifBtn">🔔 Notifikasi</a>
+            <a href="#" id="notifBtn" onclick="openPopup(); return false;">Notifikasi</a>
             <form method="POST" action="{{ url('/logout') }}" style="display: inline;">
                 @csrf
-                <button type="submit">🚪 Logout</button>
+                <button type="submit">Logout</button>
             </form>
         </div>
     </div>
@@ -174,25 +176,50 @@
     <div class="container">
         <div class="sidebar">
             <div class="profile">
-                <div aria-hidden="true" style="width:80px;height:80px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:#e0f2f1;border:3px solid #009688;font-size:34px;">👤</div>
+                @if(auth()->user()->profile_photo_url)
+                    <img src="{{ auth()->user()->profile_photo_url }}" alt="Foto profil {{ auth()->user()->name }}" class="profile-avatar is-image">
+                @else
+                    <div class="profile-avatar" aria-hidden="true">{{ strtoupper(substr(auth()->user()->name ?? 'P', 0, 1)) }}</div>
+                @endif
                 <h4>{{ auth()->user()->name ?? 'Pasien' }}</h4>
                 <p>{{ auth()->user()->email ?? '' }}</p>
             </div>
             <ul class="nav-menu">
-                <li><a href="{{ url('/rekam-medis-saya') }}">📂 Rekam Medis Saya</a></li>
-                <li><a href="{{ url('/keluhan/create') }}">📝 Buat Keluhan Baru</a></li>
-                <li><a href="{{ url('/keluhan/riwayat') }}">📋 Riwayat Keluhan</a></li>
-                <li><a href="#" onclick="openPopup()" id="aksesBtn">🔔 Akses</a></li>
+                <li><a href="{{ url('/rekam-medis-saya') }}">Rekam Medis Saya</a></li>
+                <li><a href="{{ url('/keluhan/create') }}">Buat Keluhan Baru</a></li>
+                <li><a href="{{ url('/keluhan/riwayat') }}">Riwayat Keluhan</a></li>
+                <li><a href="#" onclick="openPopup()" id="aksesBtn">Akses Dokter</a></li>
+                <li><a href="{{ route('profile.edit') }}">Profil</a></li>
             </ul>
         </div>
 
         <div class="content">
+            <div class="welcome-card">
+                <h2>Selamat datang, {{ auth()->user()->name ?? 'Pasien' }}</h2>
+                <p>Lihat perkembangan kunjungan, keluhan terbaru, dan akses dokter dari satu tempat.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="patientTotalKunjungan">{{ count($rekamMedis ?? []) }}</div>
+                    <div class="stat-label">Total Kunjungan</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="patientKeluhanAktif">{{ ($riwayatKeluhan ?? collect())->whereIn('status', ['menunggu', 'diproses'])->count() }}</div>
+                    <div class="stat-label">Keluhan Aktif</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="patientPermintaanAkses">{{ count($aksesRequests ?? []) }}</div>
+                    <div class="stat-label">Permintaan Akses</div>
+                </div>
+            </div>
+
             <div class="card">
-                <h2>📋 Daftar Kunjungan</h2>
+                <h2>Daftar Kunjungan</h2>
                 <div style="overflow-x: auto;">
                     <table>
                         <thead><tr><th>Tanggal Pemeriksaan</th><th>Rumah Sakit</th><th>Dokter</th><th>Aksi</th></tr></thead>
-                        <tbody>
+                        <tbody id="recordsBody">
                             @forelse($rekamMedis ?? [] as $rm)
                             <tr>
                                 <td>{{ \Carbon\Carbon::parse($rm->tanggal_pemeriksaan)->format('d F Y') }}</td>
@@ -209,16 +236,16 @@
             </div>
 
             <div class="card">
-                <h2>📋 Riwayat Keluhan Terbaru</h2>
+                <h2>Riwayat Keluhan Terbaru</h2>
                 <div style="overflow-x: auto;">
                     <table>
                         <thead><tr><th>Tanggal</th><th>Keluhan</th><th>Status</th></tr></thead>
-                        <tbody>
+                        <tbody id="complaintsBody">
                             @forelse(($riwayatKeluhan ?? collect())->take(5) as $keluhan)
                             <tr>
                                 <td>{{ \Carbon\Carbon::parse($keluhan->created_at)->format('d/m/Y H:i') }}</td>
                                 <td>{{ Str::limit($keluhan->keluhan, 50) }}</td>
-                                <td><span class="status-badge">{{ $keluhan->status == 'menunggu' ? 'Menunggu' : ($keluhan->status == 'diproses' ? 'Diproses' : 'Selesai') }}</span></td>
+                                <td><span class="status-badge status-{{ $keluhan->status }}">{{ $keluhan->status == 'menunggu' ? 'Menunggu' : ($keluhan->status == 'diproses' ? 'Diproses' : 'Selesai') }}</span></td>
                             </tr>
                             @empty
                             <tr><td colspan="3" style="text-align:center;">Belum ada riwayat keluhan</td></tr>
@@ -234,10 +261,10 @@
     <div id="popupAkses" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>🔔 Permintaan Akses dari Dokter</h3>
+                <h3>Permintaan Akses dari Dokter</h3>
                 <span class="close-modal" onclick="closePopup()">&times;</span>
             </div>
-            <p class="info-durasi">⏱️ Catatan: Akses yang Anda setujui akan aktif selama 30 menit</p>
+            <p class="info-durasi">Akses yang disetujui akan aktif selama 30 menit.</p>
             <div id="popupAksesContent">
                 <p style="text-align:center; padding:20px;">Memuat...</p>
             </div>
@@ -245,7 +272,7 @@
     </div>
 
     <div class="footer">
-        © 2025 Rekam Medis Digital | Data Kesehatan Anda Aman & Terlindungi | Enkripsi AES-256
+        Â© 2025 Rekam Medis Digital | Data Kesehatan Anda Aman & Terlindungi | Enkripsi AES-256
     </div>
 
     <script>
@@ -267,6 +294,8 @@
             .then(data => {
                 updatePopupContent(data);
                 updateBadges(data.length);
+                const accessCount = document.getElementById('patientPermintaanAkses');
+                if (accessCount) accessCount.textContent = data.length;
             })
             .catch(error => {
                 console.error('Error:', error);
@@ -305,11 +334,11 @@
                         <div style="margin-top: 10px; display: flex; gap: 10px;">
                             <form method="POST" action="/akses/approve/${requestId}" style="display:inline;">
                                 @csrf
-                                <button type="submit" class="btn btn-approve" onclick="return confirm('Setujui akses ini? Akses akan aktif selama 30 menit.')">✅ Setujui (30 menit)</button>
+                                <button type="submit" class="btn btn-approve" onclick="return confirm('Setujui akses ini? Akses akan aktif selama 30 menit.')">Setujui</button>
                             </form>
                             <form method="POST" action="/akses/deny/${requestId}" style="display:inline;">
                                 @csrf
-                                <button type="submit" class="btn btn-deny" onclick="return confirm('Tolak akses ini?')">❌ Tolak</button>
+                                <button type="submit" class="btn btn-deny" onclick="return confirm('Tolak akses ini?')">Tolak</button>
                             </form>
                         </div>
                     </div>
@@ -323,11 +352,11 @@
             const aksesBtn = document.getElementById('aksesBtn');
             
             if (count > 0) {
-                if (notifBtn) notifBtn.innerHTML = `🔔 Notifikasi <span class="badge">${count}</span>`;
-                if (aksesBtn) aksesBtn.innerHTML = `🔔 Akses <span class="badge">${count}</span>`;
+                if (notifBtn) notifBtn.innerHTML = `Notifikasi <span class="badge">${count}</span>`;
+                if (aksesBtn) aksesBtn.innerHTML = `Akses Dokter <span class="badge">${count}</span>`;
             } else {
-                if (notifBtn) notifBtn.innerHTML = '🔔 Notifikasi';
-                if (aksesBtn) aksesBtn.innerHTML = '🔔 Akses';
+                if (notifBtn) notifBtn.innerHTML = 'Notifikasi';
+                if (aksesBtn) aksesBtn.innerHTML = 'Akses Dokter';
             }
         }
 
@@ -349,7 +378,55 @@
 
         document.addEventListener('DOMContentLoaded', function() {
             loadAksesRequests();
+            refreshPasienSummary();
+            setInterval(loadAksesRequests, 10000);
+            setInterval(refreshPasienSummary, 10000);
         });
+
+        function refreshPasienSummary() {
+            fetch('/api/dashboard/pasien')
+                .then(response => response.json())
+                .then(data => {
+                    const summary = data.summary || {};
+                    const recordsBody = document.getElementById('recordsBody');
+                    const complaintsBody = document.getElementById('complaintsBody');
+                    const totalKunjungan = document.getElementById('patientTotalKunjungan');
+                    const keluhanAktif = document.getElementById('patientKeluhanAktif');
+                    const permintaanAkses = document.getElementById('patientPermintaanAkses');
+
+                    if (totalKunjungan) totalKunjungan.textContent = summary.totalKunjungan ?? 0;
+                    if (keluhanAktif) keluhanAktif.textContent = summary.keluhanAktif ?? 0;
+                    if (permintaanAkses) permintaanAkses.textContent = summary.permintaanAkses ?? 0;
+
+                    if (recordsBody) {
+                        recordsBody.innerHTML = data.rekamMedis.length
+                            ? data.rekamMedis.map(record => `
+                                <tr>
+                                    <td>${escapeHtml(new Date(record.tanggal_pemeriksaan).toLocaleDateString('id-ID'))}</td>
+                                    <td>${escapeHtml(record.rumah_sakit || '-')}</td>
+                                    <td>${escapeHtml(record.dokter || '-')}</td>
+                                    <td><a href="/rekam-medis/${Number(record.id)}" class="btn btn-primary">Detail</a></td>
+                                </tr>
+                            `).join('')
+                            : '<tr><td colspan="4" style="text-align:center;">Belum ada riwayat kunjungan</td></tr>';
+                    }
+
+                    if (complaintsBody) {
+                        complaintsBody.innerHTML = data.riwayatKeluhan.length
+                            ? data.riwayatKeluhan.map(item => `
+                                <tr>
+                                    <td>${escapeHtml(new Date(item.created_at).toLocaleString('id-ID'))}</td>
+                                    <td>${escapeHtml((item.keluhan || '').slice(0, 50))}</td>
+                                    <td><span class="status-badge status-${escapeHtml(item.status || 'menunggu')}">${escapeHtml(item.status === 'menunggu' ? 'Menunggu' : (item.status === 'diproses' ? 'Diproses' : 'Selesai'))}</span></td>
+                                </tr>
+                            `).join('')
+                            : '<tr><td colspan="3" style="text-align:center;">Belum ada riwayat keluhan</td></tr>';
+                    }
+                })
+                .catch(error => console.error('Gagal memuat ringkasan pasien:', error));
+        }
     </script>
 </body>
 </html>
+
+

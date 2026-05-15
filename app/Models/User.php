@@ -13,7 +13,7 @@ class User extends Authenticatable implements MustVerifyEmail  // 🔥 TAMBAHKAN
 
     protected $fillable = [
         'name', 'email', 'username', 'password', 'role', 
-        'id_dokter', 'poli', 'nik', 'tanggal_lahir'
+        'id_dokter', 'poli', 'nik', 'tanggal_lahir', 'approved_at', 'profile_photo_path'
     ];
 
     protected $hidden = [
@@ -22,6 +22,7 @@ class User extends Authenticatable implements MustVerifyEmail  // 🔥 TAMBAHKAN
 
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'approved_at' => 'datetime',
     ];
 
     // Helper methods untuk cek role
@@ -45,6 +46,12 @@ class User extends Authenticatable implements MustVerifyEmail  // 🔥 TAMBAHKAN
         return $this->role === 'pasien';
     }
 
+    public function isApprovedStaff(): bool
+    {
+        return ! in_array($this->role, ['dokter', 'perawat'], true)
+            || $this->approved_at !== null;
+    }
+
     // Relasi
     public function rekamMedis()
     {
@@ -59,5 +66,29 @@ class User extends Authenticatable implements MustVerifyEmail  // 🔥 TAMBAHKAN
     public function pasienDiinput()
     {
         return $this->hasMany(Pasien::class, 'perawat_id');
+    }
+
+    public function pendingEmailChange()
+    {
+        return $this->hasOne(EmailChangeRequest::class);
+    }
+
+    public function patientRecords()
+    {
+        return $this->hasMany(Pasien::class, 'user_id');
+    }
+
+    public function latestPatientRecord()
+    {
+        return $this->hasOne(Pasien::class, 'user_id')->latestOfMany();
+    }
+
+    public function getProfilePhotoUrlAttribute(): ?string
+    {
+        if (blank($this->profile_photo_path)) {
+            return null;
+        }
+
+        return '/storage/'.ltrim($this->profile_photo_path, '/');
     }
 }

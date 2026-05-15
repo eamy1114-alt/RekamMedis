@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -104,6 +104,7 @@
         }
     </style>
     @stack('styles')
+    <link rel="stylesheet" href="{{ asset('css/app-theme.css') }}">
 </head>
 <body>
     <!-- Navbar -->
@@ -112,7 +113,7 @@
             <div class="flex justify-between items-center h-16">
                 <div class="flex items-center">
                     <a href="{{ url('/') }}" class="text-white font-bold text-xl">
-                        🏥 Rekam Medis Digital
+                        Rekam Medis Digital
                     </a>
                 </div>
                 
@@ -122,15 +123,13 @@
                     <form method="POST" action="{{ url('/logout') }}" class="inline">
                         @csrf
                         <button type="submit" class="text-white hover:text-teal-200">
-                            🚪 Logout
+                            Logout
                         </button>
                     </form>
                 </div>
                 @else
                 <div class="flex items-center space-x-4">
-                    <a href="{{ url('/login/pasien') }}" class="text-white hover:text-teal-200">Login Pasien</a>
-                    <a href="{{ url('/login/dokter') }}" class="text-white hover:text-teal-200">Login Dokter</a>
-                    <a href="{{ url('/login/admin') }}" class="text-white hover:text-teal-200">Login Admin</a>
+                    <a href="{{ route('login') }}" class="text-white hover:text-teal-200">Login</a>
                 </div>
                 @endauth
             </div>
@@ -156,5 +155,8 @@
     </main>
 
     @stack('scripts')
+    <script src="{{ asset('js/password-toggle.js') }}"></script>
 </body>
 </html>
+
+

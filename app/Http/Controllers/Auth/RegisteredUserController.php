@@ -9,6 +9,7 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 
 class RegisteredUserController extends Controller
@@ -51,6 +52,7 @@ class RegisteredUserController extends Controller
             'username' => $username,
             'password' => Hash::make($request->password),
             'role' => 'pasien',
+            'approved_at' => now(),
         ]);
 
         event(new Registered($user));
@@ -84,12 +86,13 @@ class RegisteredUserController extends Controller
             'username' => $request->username,
             'password' => Hash::make($request->password),
             'tanggal_lahir' => $request->tanggal_lahir,
-            'role' => 'pasien'
+            'role' => 'pasien',
+            'approved_at' => now(),
         ]);
 
         event(new Registered($user));
 
-        return redirect()->route('login.pasien')
+        return redirect()->route('login')
             ->with('success', 'Registrasi berhasil! Silakan cek email untuk verifikasi.');
     }
 
@@ -100,8 +103,13 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'id_dokter' => 'required|string|unique:users',
-            'poli' => 'required|string',
+            'id_dokter' => [
+                'required',
+                'string',
+                Rule::unique('users', 'id_dokter'),
+                Rule::unique('users', 'username'),
+            ],
+            'poli' => ['required', Rule::in(config('poli.options'))],
             'email' => 'required|string|email|max:255|unique:users',
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             // 🔥 HAPUS validasi 'captcha'
@@ -114,13 +122,14 @@ class RegisteredUserController extends Controller
             'email' => $request->email,
             'username' => $request->id_dokter,
             'password' => Hash::make($request->password),
-            'role' => 'dokter'
+            'role' => 'dokter',
+            'approved_at' => now(),
         ]);
 
         event(new Registered($user));
 
-        return redirect()->route('login.dokter')
-            ->with('success', 'Registrasi dokter berhasil! Silakan cek email untuk verifikasi.');
+        return redirect()->route('login')
+            ->with('success', 'Registrasi dokter berhasil! Link verifikasi sudah dikirim ke email Anda.');
     }
 
     /**
@@ -141,12 +150,13 @@ class RegisteredUserController extends Controller
             'email' => $request->email,
             'username' => $request->username,
             'password' => Hash::make($request->password),
-            'role' => 'admin'
+            'role' => 'admin',
+            'approved_at' => now(),
         ]);
 
         event(new Registered($user));
 
-        return redirect()->route('login.admin')
+        return redirect()->route('login')
             ->with('success', 'Registrasi admin berhasil! Silakan cek email untuk verifikasi.');
     }
 
@@ -157,7 +167,12 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'id_perawat' => 'required|string|unique:users,id_dokter',
+            'id_perawat' => [
+                'required',
+                'string',
+                Rule::unique('users', 'id_dokter'),
+                Rule::unique('users', 'username'),
+            ],
             'email' => 'required|string|email|max:255|unique:users',
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             // 🔥 HAPUS validasi 'captcha'
@@ -170,12 +185,13 @@ class RegisteredUserController extends Controller
             'username' => $request->id_perawat,
             'password' => Hash::make($request->password),
             'role' => 'perawat',
-            'poli' => null
+            'poli' => null,
+            'approved_at' => now(),
         ]);
 
         event(new Registered($user));
 
-        return redirect()->route('login.perawat')
-            ->with('success', 'Registrasi perawat berhasil! Silakan cek email untuk verifikasi.');
+        return redirect()->route('login')
+            ->with('success', 'Registrasi perawat berhasil! Link verifikasi sudah dikirim ke email Anda.');
     }
 }

@@ -47,8 +47,10 @@ class AES256Encryption
             throw new \RuntimeException('Unable to encrypt data.');
         }
 
-        // Gabungkan IV + encrypted data, lalu encode ke base64
-        return base64_encode($iv . $encrypted);
+        $mac = hash_hmac('sha256', $iv.$encrypted, $key, true);
+
+        // Prefix v2 keeps new authenticated ciphertext backward compatible with legacy rows.
+        return 'v2:'.base64_encode($iv.$encrypted.$mac);
     }
     
     /**
@@ -83,12 +85,35 @@ class AES256Encryption
         
         try {
             // Hapus prefix "AES:"
-            $data = substr($ciphertext, 4);
-            $decoded = base64_decode($data);
-            
-            $iv = substr($decoded, 0, 16);
-            $encrypted = substr($decoded, 16);
             $key = self::getKey();
+
+            $data = substr($ciphertext, 4);
+
+            if (str_starts_with($data, 'v2:')) {
+                $decoded = base64_decode(substr($data, 3), true);
+
+                if ($decoded === false || strlen($decoded) <= 48) {
+                    return $ciphertext;
+                }
+
+                $iv = substr($decoded, 0, 16);
+                $mac = substr($decoded, -32);
+                $encrypted = substr($decoded, 16, -32);
+                $expectedMac = hash_hmac('sha256', $iv.$encrypted, $key, true);
+
+                if (! hash_equals($expectedMac, $mac)) {
+                    return $ciphertext;
+                }
+            } else {
+                $decoded = base64_decode($data, true);
+
+                if ($decoded === false || strlen($decoded) <= 16) {
+                    return $ciphertext;
+                }
+
+                $iv = substr($decoded, 0, 16);
+                $encrypted = substr($decoded, 16);
+            }
             
             $decrypted = openssl_decrypt($encrypted, self::$cipher, $key, OPENSSL_RAW_DATA, $iv);
             
