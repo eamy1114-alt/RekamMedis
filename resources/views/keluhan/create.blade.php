@@ -1,6 +1,6 @@
 <x-role-shell title="Buat Keluhan Baru" page-title="Buat Keluhan Baru" active="complaint-create">
-    <section class="surface-panel">
-        <form method="POST" action="{{ route('keluhan.store') }}" class="form-grid">
+    <section class="surface-panel complaint-form-panel">
+        <form method="POST" action="{{ route('keluhan.store') }}" class="form-grid complaint-form-layout">
             @csrf
 
             <div class="form-section">
@@ -180,7 +180,7 @@
                 </div>
             </div>
 
-            <div class="form-section">
+            <div class="form-section form-section--full">
                 <h2>Keluhan utama</h2>
                 <div class="form-group">
                     <label for="keluhan">Keluhan yang dirasakan</label>

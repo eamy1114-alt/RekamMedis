@@ -125,4 +125,95 @@ class UserDashboardPaginationTest extends TestCase
             ->assertJsonPath('pagination.last_page', 2)
             ->assertJsonPath('pagination.total', 12);
     }
+
+    public function test_patient_complaint_history_uses_filters_and_five_rows_per_page(): void
+    {
+        $patientUser = User::factory()->create([
+            'role' => 'pasien',
+        ]);
+
+        foreach (['menunggu', 'menunggu', 'menunggu', 'diproses', 'diproses', 'selesai', 'selesai'] as $index => $status) {
+            Pasien::create([
+                'user_id' => $patientUser->id,
+                'nama_lengkap' => 'Pasien Riwayat '.($index + 1),
+                'jenis_kelamin' => 'P',
+                'usia' => 27,
+                'keluhan' => 'Keluhan riwayat '.($index + 1),
+                'status' => $status,
+            ]);
+        }
+
+        $this->actingAs($patientUser)
+            ->get('/keluhan/riwayat')
+            ->assertOk()
+            ->assertViewHas('riwayat', fn ($history) => $history->perPage() === 5 && $history->count() === 5)
+            ->assertViewHas('summary', fn ($summary) => $summary === [
+                'total' => 7,
+                'active' => 5,
+                'completed' => 2,
+            ]);
+
+        $this->actingAs($patientUser)
+            ->getJson('/keluhan/riwayat?page=2')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('pagination.current_page', 2)
+            ->assertJsonPath('pagination.per_page', 5)
+            ->assertJsonPath('pagination.total', 7);
+
+        $this->actingAs($patientUser)
+            ->getJson('/keluhan/riwayat?status=menunggu')
+            ->assertOk()
+            ->assertJsonCount(3, 'data')
+            ->assertJsonPath('filter', 'menunggu')
+            ->assertJsonPath('pagination.per_page', 5)
+            ->assertJsonPath('pagination.total', 3)
+            ->assertJsonPath('summary.total', 7)
+            ->assertJsonPath('summary.active', 5)
+            ->assertJsonPath('summary.completed', 2);
+    }
+
+    public function test_patient_medical_records_page_uses_five_rows_per_page(): void
+    {
+        $patientUser = User::factory()->create([
+            'role' => 'pasien',
+        ]);
+        $doctor = User::factory()->create([
+            'role' => 'dokter',
+            'id_dokter' => 'D003',
+        ]);
+        $patient = Pasien::create([
+            'user_id' => $patientUser->id,
+            'nama_lengkap' => 'Pasien Rekam Medis',
+            'jenis_kelamin' => 'P',
+            'usia' => 29,
+            'keluhan' => 'Keluhan',
+            'status' => 'selesai',
+        ]);
+
+        foreach (range(1, 7) as $index) {
+            RekamMedis::create([
+                'pasien_id' => $patient->id,
+                'dokter_id' => $doctor->id,
+                'diagnosa' => 'Diagnosa '.$index,
+                'obat' => 'Obat '.$index,
+                'rumah_sakit' => 'Rumah Sakit '.$index,
+                'tanggal_pemeriksaan' => now()->subDays($index),
+            ]);
+        }
+
+        $this->actingAs($patientUser)
+            ->get('/rekam-medis-saya')
+            ->assertOk()
+            ->assertViewHas('rekamMedis', fn ($records) => $records->perPage() === 5 && $records->count() === 5)
+            ->assertViewHas('latestRecord', fn ($record) => $record !== null);
+
+        $this->actingAs($patientUser)
+            ->getJson('/rekam-medis-saya?page=2')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('pagination.current_page', 2)
+            ->assertJsonPath('pagination.per_page', 5)
+            ->assertJsonPath('pagination.total', 7);
+    }
 }

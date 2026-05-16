@@ -23,24 +23,24 @@
     };
     $navigation = match ($role) {
         'dokter' => [
-            ['key' => 'dashboard', 'label' => 'Dashboard', 'route' => 'dashboard.dokter'],
-            ['key' => 'approved', 'label' => 'Akses Disetujui', 'route' => 'akses.approved'],
-            ['key' => 'doctor-records', 'label' => 'Rekam Medis Saya', 'route' => 'rekam-medis.doctor'],
+            ['key' => 'dashboard', 'label' => 'Dashboard', 'route' => 'dashboard.dokter', 'icon' => 'dashboard'],
+            ['key' => 'approved', 'label' => 'Akses Disetujui', 'route' => 'akses.approved', 'icon' => 'approved'],
+            ['key' => 'doctor-records', 'label' => 'Rekam Medis Saya', 'route' => 'rekam-medis.doctor', 'icon' => 'records'],
         ],
         'perawat' => [
-            ['key' => 'dashboard', 'label' => 'Dashboard', 'route' => 'dashboard.perawat'],
+            ['key' => 'dashboard', 'label' => 'Dashboard', 'route' => 'dashboard.perawat', 'icon' => 'dashboard'],
         ],
         'pasien' => [
-            ['key' => 'dashboard', 'label' => 'Dashboard', 'route' => 'dashboard.pasien'],
-            ['key' => 'my-records', 'label' => 'Rekam Medis Saya', 'route' => 'rekam-medis.my'],
-            ['key' => 'complaint-create', 'label' => 'Buat Keluhan Baru', 'route' => 'keluhan.create'],
-            ['key' => 'complaint-history', 'label' => 'Riwayat Keluhan', 'route' => 'keluhan.riwayat'],
+            ['key' => 'dashboard', 'label' => 'Dashboard', 'route' => 'dashboard.pasien', 'icon' => 'dashboard'],
+            ['key' => 'my-records', 'label' => 'Rekam Medis Saya', 'route' => 'rekam-medis.my', 'icon' => 'records'],
+            ['key' => 'complaint-create', 'label' => 'Buat Keluhan Baru', 'route' => 'keluhan.create', 'icon' => 'create'],
+            ['key' => 'complaint-history', 'label' => 'Riwayat Keluhan', 'route' => 'keluhan.riwayat', 'icon' => 'history'],
         ],
         'admin' => [
-            ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => route('dashboard.admin')],
-            ['key' => 'data-vk', 'label' => 'Data VK', 'href' => route('dashboard.admin').'#data-vk'],
-            ['key' => 'users', 'label' => 'Manajemen User', 'href' => route('dashboard.admin').'#users'],
-            ['key' => 'logs', 'label' => 'Log Aktivitas', 'href' => route('dashboard.admin').'#logs'],
+            ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => route('dashboard.admin'), 'icon' => 'dashboard'],
+            ['key' => 'data-vk', 'label' => 'Data VK', 'href' => route('dashboard.admin').'#data-vk', 'icon' => 'data'],
+            ['key' => 'users', 'label' => 'Manajemen User', 'href' => route('dashboard.admin').'#users', 'icon' => 'users'],
+            ['key' => 'logs', 'label' => 'Log Aktivitas', 'href' => route('dashboard.admin').'#logs', 'icon' => 'logs'],
         ],
         default => [],
     };
@@ -87,52 +87,55 @@
 
         <div class="dashboard-shell">
             <aside class="sidebar">
-                <div class="profile-sidebar">
-                    @if($user?->profile_photo_url)
-                        <img src="{{ $user->profile_photo_url }}" alt="Foto profil {{ $user->name }}" class="profile-avatar is-image">
-                    @else
-                        <div class="profile-avatar" aria-hidden="true">{{ strtoupper(substr($user?->name ?? 'U', 0, 1)) }}</div>
-                    @endif
-                    <h4>{{ $user?->name ?? 'Pengguna' }}</h4>
-                    @if($role === 'admin')
-                        <p>Super Admin</p>
-                    @elseif($role === 'dokter')
-                        <p>ID Staff: {{ $user?->id_dokter ?? '-' }}</p>
-                        <p>{{ $user?->poli ?? 'Poli belum diatur' }}</p>
-                    @elseif($role === 'perawat')
-                        <p>ID Staff: {{ $user?->id_dokter ?? '-' }}</p>
-                    @else
-                        <p>{{ $user?->email ?? '' }}</p>
-                    @endif
-                </div>
+                <div class="sidebar-main">
+                    <div class="profile-sidebar">
+                        @if($user?->profile_photo_url)
+                            <img src="{{ $user->profile_photo_url }}" alt="Foto profil {{ $user->name }}" class="profile-avatar is-image">
+                        @else
+                            <div class="profile-avatar" aria-hidden="true">{{ strtoupper(substr($user?->name ?? 'U', 0, 1)) }}</div>
+                        @endif
+                        <div class="profile-sidebar-copy">
+                            <h4>{{ $user?->name ?? 'Pengguna' }}</h4>
+                            <p>{{ $roleLabel }}</p>
+                        </div>
+                    </div>
 
-                <nav aria-label="Navigasi utama">
-                    <ul class="sidebar-menu">
-                        @foreach($navigation as $item)
+                    <nav aria-label="Navigasi utama">
+                        <ul class="sidebar-menu">
+                            @foreach($navigation as $item)
+                                <li>
+                                    <a href="{{ $item['href'] ?? route($item['route']) }}" class="{{ $active === $item['key'] ? 'active' : '' }}">
+                                        <x-sidebar-icon :name="$item['icon']" />
+                                        <span>{{ $item['label'] }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
                             <li>
-                                <a href="{{ $item['href'] ?? route($item['route']) }}" class="{{ $active === $item['key'] ? 'active' : '' }}">
-                                    {{ $item['label'] }}
+                                <a href="{{ route('profile.edit') }}" class="{{ $active === 'profile' ? 'active' : '' }}">
+                                    <x-sidebar-icon name="profile" />
+                                    <span>Profil</span>
                                 </a>
                             </li>
-                        @endforeach
-                        <li>
-                            <a href="{{ route('profile.edit') }}" class="{{ $active === 'profile' ? 'active' : '' }}">
-                                Profil
-                            </a>
-                        </li>
-                    </ul>
-                </nav>
+                        </ul>
+                    </nav>
+                </div>
 
-                <form method="POST" action="{{ route('logout') }}">
+                <form method="POST" action="{{ route('logout') }}" class="sidebar-logout-form">
                     @csrf
-                    <button type="submit" class="logout-btn">Logout</button>
+                    <button type="submit" class="logout-btn">
+                        <x-sidebar-icon name="logout" />
+                        <span>Logout</span>
+                    </button>
                 </form>
             </aside>
 
             <main class="content">
                 <section class="page-heading">
-                    <p>{{ $roleLabel }}</p>
-                    <h1>{{ $pageTitle ?? $title }}</h1>
+                    <div class="page-heading-copy">
+                        <p>{{ $roleLabel }}</p>
+                        <h1>{{ $pageTitle ?? $title }}</h1>
+                    </div>
+                    {{ $pageActions ?? '' }}
                 </section>
 
                 @if(session('success'))

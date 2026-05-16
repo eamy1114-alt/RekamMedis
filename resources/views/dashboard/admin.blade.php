@@ -98,54 +98,6 @@
         }
         
         /* Sidebar */
-        .sidebar {
-            width: 280px;
-            background: white;
-            padding: 20px;
-            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
-        }
-        .profile-sidebar {
-            text-align: center;
-            border-bottom: 2px solid #b2dfdb;
-            padding-bottom: 20px;
-            margin-bottom: 20px;
-        }
-        .profile-sidebar img {
-            width: 90px;
-            height: 90px;
-            border-radius: 50%;
-            border: 3px solid #009688;
-            object-fit: cover;
-        }
-        .profile-sidebar h4 { margin: 10px 0 5px; color: #00796b; }
-        .profile-sidebar p { color: #666; font-size: 14px; }
-        
-        .sidebar-menu { list-style: none; }
-        .sidebar-menu li { margin-bottom: 8px; }
-        .sidebar-menu a {
-            display: block;
-            padding: 12px 15px;
-            text-decoration: none;
-            color: #004d40;
-            border-radius: 8px;
-            transition: all 0.3s;
-        }
-        .sidebar-menu a:hover, .sidebar-menu a.active {
-            background: #b2dfdb;
-        }
-        .logout-btn {
-            width: 100%;
-            background: #e57373;
-            color: white;
-            border: none;
-            padding: 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            margin-top: 20px;
-            font-weight: 600;
-        }
-        .logout-btn:hover { background: #c62828; }
-        
         /* Content */
         .content {
             flex: 1;
@@ -594,28 +546,60 @@
 
     <div class="dashboard-container">
         <!-- Sidebar -->
-        <div class="sidebar">
-            <div class="profile-sidebar">
-                @if(auth()->user()->profile_photo_url)
-                    <img src="{{ auth()->user()->profile_photo_url }}" alt="Foto profil {{ auth()->user()->name }}" class="profile-avatar is-image">
-                @else
-                    <div class="profile-avatar" aria-hidden="true">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</div>
-                @endif
-                <h4>{{ auth()->user()->name ?? 'Administrator' }}</h4>
-                <p>Super Admin</p>
+        <aside class="sidebar">
+            <div class="sidebar-main">
+                <div class="profile-sidebar">
+                    @if(auth()->user()->profile_photo_url)
+                        <img src="{{ auth()->user()->profile_photo_url }}" alt="Foto profil {{ auth()->user()->name }}" class="profile-avatar is-image">
+                    @else
+                        <div class="profile-avatar" aria-hidden="true">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</div>
+                    @endif
+                    <div class="profile-sidebar-copy">
+                        <h4>{{ auth()->user()->name ?? 'Administrator' }}</h4>
+                        <p>{{ auth()->user()->email ?? '' }}</p>
+                    </div>
+                </div>
+                <ul class="sidebar-menu">
+                    <li>
+                        <a href="#" onclick="showTab('dashboard'); return false;" class="active" id="tab-dashboard">
+                            <x-sidebar-icon name="dashboard" />
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="showTab('data-vk'); return false;" id="tab-data-vk">
+                            <x-sidebar-icon name="data" />
+                            <span>Data VK</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="showTab('users'); return false;" id="tab-users">
+                            <x-sidebar-icon name="users" />
+                            <span>Manajemen User</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="showTab('logs'); return false;" id="tab-logs">
+                            <x-sidebar-icon name="logs" />
+                            <span>Log Aktivitas</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('profile.edit') }}">
+                            <x-sidebar-icon name="profile" />
+                            <span>Profil</span>
+                        </a>
+                    </li>
+                </ul>
             </div>
-            <ul class="sidebar-menu">
-                <li><a href="#" onclick="showTab('dashboard'); return false;" class="active" id="tab-dashboard">Dashboard</a></li>
-                <li><a href="#" onclick="showTab('data-vk'); return false;" id="tab-data-vk">Data VK</a></li>
-                <li><a href="#" onclick="showTab('users'); return false;" id="tab-users">Manajemen User</a></li>
-                <li><a href="#" onclick="showTab('logs'); return false;" id="tab-logs">Log Aktivitas</a></li>
-                <li><a href="{{ route('profile.edit') }}">Profil</a></li>
-            </ul>
-            <form method="POST" action="{{ url('/logout') }}">
+            <form method="POST" action="{{ url('/logout') }}" class="sidebar-logout-form">
                 @csrf
-                <button type="submit" class="logout-btn">Logout</button>
+                <button type="submit" class="logout-btn">
+                    <x-sidebar-icon name="logout" />
+                    <span>Logout</span>
+                </button>
             </form>
-        </div>
+        </aside>
 
         <!-- Content -->
         <div class="content">

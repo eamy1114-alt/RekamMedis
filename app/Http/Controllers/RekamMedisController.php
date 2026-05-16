@@ -93,7 +93,7 @@ class RekamMedisController extends Controller
     /**
      * Lihat rekam medis pasien (untuk pasien)
      */
-    public function myRecords()
+    public function myRecords(Request $request)
     {
         $user = auth()->user();
         
@@ -105,12 +105,30 @@ class RekamMedisController extends Controller
                 ->with('error', 'Data pasien tidak ditemukan.');
         }
         
-        $rekamMedis = RekamMedis::whereIn('pasien_id', $pasienIds)
+        $recordsQuery = RekamMedis::whereIn('pasien_id', $pasienIds);
+        $latestRecord = (clone $recordsQuery)
             ->with('dokter')
             ->latest()
-            ->get();
+            ->first();
+        $rekamMedis = (clone $recordsQuery)
+            ->with('dokter')
+            ->latest()
+            ->paginate(5)
+            ->withQueryString();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'data' => $rekamMedis->getCollection()->map(fn (RekamMedis $record) => [
+                    'id' => $record->id,
+                    'tanggal_pemeriksaan_label' => $record->tanggal_pemeriksaan?->format('d F Y'),
+                    'rumah_sakit' => $record->rumah_sakit,
+                    'dokter' => $record->dokter?->name,
+                ])->values(),
+                'pagination' => $this->paginationPayload($rekamMedis),
+            ]);
+        }
         
-        return view('rekam-medis.my-records', compact('rekamMedis'));
+        return view('rekam-medis.my-records', compact('rekamMedis', 'latestRecord'));
     }
 
     /**
@@ -327,5 +345,17 @@ class RekamMedisController extends Controller
         }
 
         return null;
+    }
+
+    private function paginationPayload($paginator): array
+    {
+        return [
+            'current_page' => $paginator->currentPage(),
+            'last_page' => $paginator->lastPage(),
+            'per_page' => $paginator->perPage(),
+            'total' => $paginator->total(),
+            'from' => $paginator->firstItem(),
+            'to' => $paginator->lastItem(),
+        ];
     }
 }

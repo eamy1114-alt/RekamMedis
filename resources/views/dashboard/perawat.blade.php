@@ -27,6 +27,99 @@
                 display: grid;
                 gap: 16px;
             }
+            .nurse-list-panel {
+                overflow: hidden;
+                padding: 0;
+            }
+            .nurse-list-heading {
+                margin-bottom: 0;
+                padding: 20px 20px 18px;
+                border-bottom: 1px solid #d9e3df;
+            }
+            .nurse-list-heading-copy {
+                display: grid;
+                gap: 3px;
+            }
+            .nurse-list-heading-copy p {
+                margin: 0;
+                color: #60716e;
+                font-size: 0.78rem;
+                font-weight: 700;
+                text-transform: uppercase;
+            }
+            .nurse-list-heading-copy h2 {
+                margin: 0;
+            }
+            .nurse-list-count {
+                min-height: 30px;
+                display: inline-flex;
+                align-items: center;
+                padding: 0 11px;
+                border-radius: 999px;
+                background: #f7f9f8;
+                color: #60716e;
+                font-size: 0.8rem;
+                font-weight: 600;
+            }
+            .nurse-patient-table {
+                min-width: 1120px;
+                table-layout: fixed;
+            }
+            .nurse-patient-table th,
+            .nurse-patient-table td {
+                padding: 14px 16px;
+                text-align: left;
+                vertical-align: middle;
+            }
+            .nurse-patient-table th:first-child,
+            .nurse-patient-table td:first-child {
+                padding-left: 20px;
+            }
+            .nurse-patient-table th:last-child,
+            .nurse-patient-table td:last-child {
+                padding-right: 20px;
+            }
+            .nurse-patient-table .nurse-col-date {
+                width: 92px;
+            }
+            .nurse-patient-table .nurse-col-patient {
+                width: 150px;
+            }
+            .nurse-patient-table .nurse-col-age {
+                width: 86px;
+            }
+            .nurse-patient-table .nurse-col-poli {
+                width: 120px;
+            }
+            .nurse-patient-table .nurse-col-status {
+                width: 102px;
+            }
+            .nurse-patient-table .nurse-col-actions {
+                width: 360px;
+            }
+            .nurse-patient-name {
+                display: grid;
+                gap: 2px;
+            }
+            .nurse-patient-name small,
+            .nurse-patient-time {
+                color: #60716e;
+            }
+            .nurse-patient-complaint {
+                overflow: hidden;
+                color: #17312f;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .nurse-patient-actions {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+            .nurse-list-footer {
+                padding: 0 20px 18px;
+            }
             .patient-search-results {
                 position: absolute;
                 top: calc(100% + 6px);
@@ -103,12 +196,302 @@
             .info-value {
                 flex: 1;
             }
+            .nurse-detail-modal {
+                padding: 24px;
+            }
+            .nurse-detail-dialog {
+                width: min(760px, 100%);
+                max-height: min(760px, calc(100vh - 48px));
+                display: grid;
+                grid-template-rows: auto minmax(0, 1fr) auto;
+                overflow: hidden;
+            }
+            .nurse-detail-header {
+                padding: 20px 22px;
+            }
+            .nurse-detail-header-copy {
+                display: grid;
+                gap: 3px;
+            }
+            .nurse-detail-header-copy small,
+            .nurse-detail-section-heading p,
+            .nurse-detail-field span,
+            .nurse-detail-note span {
+                color: #60716e;
+                font-size: 0.78rem;
+                font-weight: 700;
+                text-transform: uppercase;
+            }
+            .nurse-detail-body {
+                display: grid;
+                gap: 16px;
+                overflow-y: auto;
+                padding: 20px 22px;
+            }
+            .nurse-detail-hero {
+                display: grid;
+                grid-template-columns: 48px minmax(0, 1fr);
+                gap: 14px;
+                padding: 16px;
+                border: 1px solid #d9e3df;
+                border-radius: 8px;
+                background: #f8fbfa;
+            }
+            .nurse-detail-avatar {
+                width: 48px;
+                height: 48px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 999px;
+                background: #0f766e;
+                color: #fff;
+                font-weight: 700;
+            }
+            .nurse-detail-hero-copy {
+                min-width: 0;
+                display: grid;
+                gap: 8px;
+            }
+            .nurse-detail-hero-copy h4 {
+                margin: 0;
+                font-size: 1rem;
+            }
+            .nurse-detail-meta {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+            .nurse-detail-meta-pill {
+                min-height: 28px;
+                display: inline-flex;
+                align-items: center;
+                padding: 0 10px;
+                border: 1px solid #d9e3df;
+                border-radius: 999px;
+                background: #fff;
+                color: #17312f;
+                font-size: 0.78rem;
+                font-weight: 600;
+            }
+            .nurse-detail-section {
+                display: grid;
+                gap: 14px;
+                padding: 16px;
+                border: 1px solid #d9e3df;
+                border-radius: 8px;
+                background: #fff;
+            }
+            .nurse-detail-section-heading {
+                display: grid;
+                gap: 3px;
+            }
+            .nurse-detail-section-heading p,
+            .nurse-detail-section-heading h4 {
+                margin: 0;
+            }
+            .nurse-detail-section-heading h4 {
+                color: #17312f;
+                font-size: 1rem;
+            }
+            .nurse-detail-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+            .nurse-detail-field {
+                min-height: 72px;
+                display: grid;
+                align-content: center;
+                gap: 5px;
+                padding: 14px;
+                border-radius: 8px;
+                background: #f7f9f8;
+            }
+            .nurse-detail-field strong {
+                min-width: 0;
+                overflow-wrap: anywhere;
+            }
+            .nurse-detail-note {
+                display: grid;
+                gap: 8px;
+            }
+            .nurse-detail-note-box {
+                min-height: 64px;
+                max-height: 150px;
+                overflow-y: auto;
+                padding: 14px;
+                border: 1px solid #d9e3df;
+                border-radius: 8px;
+                background: #f7f9f8;
+                color: #17312f;
+                line-height: 1.55;
+                white-space: pre-line;
+            }
+            .nurse-detail-footer {
+                display: flex;
+                justify-content: flex-end;
+                padding: 16px 22px;
+                border-top: 1px solid #d9e3df;
+                background: #fff;
+            }
+            .nurse-edit-modal {
+                padding: 24px;
+            }
+            .nurse-edit-dialog {
+                width: min(760px, 100%);
+                max-height: min(760px, calc(100vh - 48px));
+                display: grid;
+                grid-template-rows: auto minmax(0, 1fr) auto;
+                overflow: hidden;
+            }
+            .nurse-edit-header {
+                padding: 20px 22px;
+            }
+            .nurse-edit-header-copy {
+                display: grid;
+                gap: 3px;
+            }
+            .nurse-edit-header-copy small,
+            .nurse-edit-section-heading p,
+            .nurse-edit-complaint span {
+                color: #60716e;
+                font-size: 0.78rem;
+                font-weight: 700;
+                text-transform: uppercase;
+            }
+            .nurse-edit-body {
+                display: grid;
+                gap: 16px;
+                overflow-y: auto;
+                padding: 20px 22px;
+            }
+            .nurse-edit-patient-card {
+                display: grid;
+                grid-template-columns: 46px minmax(0, 1fr);
+                gap: 14px;
+                padding: 16px;
+                border: 1px solid #d9e3df;
+                border-radius: 8px;
+                background: #f8fbfa;
+            }
+            .nurse-edit-avatar {
+                width: 46px;
+                height: 46px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 999px;
+                background: #0f766e;
+                color: #fff;
+                font-weight: 700;
+            }
+            .nurse-edit-patient-copy {
+                min-width: 0;
+                display: grid;
+                gap: 8px;
+            }
+            .nurse-edit-patient-copy h4 {
+                margin: 0;
+                font-size: 1rem;
+            }
+            .nurse-edit-meta {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+            .nurse-edit-meta-pill {
+                min-height: 28px;
+                display: inline-flex;
+                align-items: center;
+                padding: 0 10px;
+                border: 1px solid #d9e3df;
+                border-radius: 999px;
+                background: #fff;
+                color: #17312f;
+                font-size: 0.78rem;
+                font-weight: 600;
+            }
+            .nurse-edit-complaint {
+                grid-column: 1 / -1;
+                display: grid;
+                gap: 8px;
+                padding-top: 14px;
+                border-top: 1px solid #d9e3df;
+            }
+            .nurse-edit-complaint p {
+                max-height: 110px;
+                overflow-y: auto;
+                margin: 0;
+                color: #17312f;
+                line-height: 1.55;
+                white-space: pre-line;
+            }
+            .nurse-edit-section {
+                display: grid;
+                gap: 14px;
+                padding: 16px;
+                border: 1px solid #d9e3df;
+                border-radius: 8px;
+                background: #fff;
+            }
+            .nurse-edit-section-heading {
+                display: grid;
+                gap: 3px;
+            }
+            .nurse-edit-section-heading p,
+            .nurse-edit-section-heading h4 {
+                margin: 0;
+            }
+            .nurse-edit-section-heading h4 {
+                color: #17312f;
+                font-size: 1rem;
+            }
+            .nurse-edit-footer {
+                display: flex;
+                justify-content: flex-end;
+                gap: 10px;
+                padding: 16px 22px;
+                border-top: 1px solid #d9e3df;
+                background: #fff;
+            }
             @media (max-width: 720px) {
                 .info-row {
                     flex-direction: column;
                 }
                 .info-label {
                     width: auto;
+                }
+                .nurse-edit-modal {
+                    padding: 14px;
+                }
+                .nurse-detail-modal {
+                    padding: 14px;
+                }
+                .nurse-detail-body,
+                .nurse-detail-header,
+                .nurse-detail-footer {
+                    padding-left: 16px;
+                    padding-right: 16px;
+                }
+                .nurse-detail-hero,
+                .nurse-detail-grid {
+                    grid-template-columns: 1fr;
+                }
+                .nurse-edit-body,
+                .nurse-edit-header,
+                .nurse-edit-footer {
+                    padding-left: 16px;
+                    padding-right: 16px;
+                }
+                .nurse-edit-patient-card {
+                    grid-template-columns: 1fr;
+                }
+                .nurse-edit-footer {
+                    flex-direction: column-reverse;
+                }
+                .nurse-edit-footer .btn {
+                    width: 100%;
                 }
             }
         </style>
@@ -178,12 +561,25 @@
         </section>
 
         <div id="contentArea" class="nurse-content-stack">
-            <section class="surface-panel">
-                <div class="section-heading">
-                    <h2>Daftar Pasien dan Keluhan</h2>
+            <section class="surface-panel nurse-list-panel">
+                <div class="section-heading nurse-list-heading">
+                    <div class="nurse-list-heading-copy">
+                        <p>Pasien Masuk</p>
+                        <h2>Daftar Pasien dan Keluhan</h2>
+                    </div>
+                    <span class="nurse-list-count" id="nurseListCount">{{ $pasiens->total() }} pasien</span>
                 </div>
                 <div class="table-scroll">
-                    <table>
+                    <table class="nurse-patient-table">
+                        <colgroup>
+                            <col class="nurse-col-date">
+                            <col class="nurse-col-patient">
+                            <col class="nurse-col-age">
+                            <col class="nurse-col-poli">
+                            <col>
+                            <col class="nurse-col-status">
+                            <col class="nurse-col-actions">
+                        </colgroup>
                         <thead>
                             <tr>
                                 <th>Tanggal</th>
@@ -198,20 +594,27 @@
                         <tbody id="nursePatientTableBody">
                             @forelse($pasiens as $pasien)
                                 <tr>
-                                    <td>{{ $pasien->created_at->format('d/m/Y') }}<br><small>{{ $pasien->created_at->format('H:i') }}</small></td>
-                                    <td><strong>{{ $pasien->nama_lengkap }}</strong><br><small>{{ $pasien->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}</small></td>
+                                    <td>{{ $pasien->created_at->format('d/m/Y') }}<br><small class="nurse-patient-time">{{ $pasien->created_at->format('H:i') }}</small></td>
+                                    <td>
+                                        <span class="nurse-patient-name">
+                                            <strong>{{ $pasien->nama_lengkap }}</strong>
+                                            <small>{{ $pasien->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}</small>
+                                        </span>
+                                    </td>
                                     <td>{{ $pasien->usia }} tahun</td>
                                     <td>{{ $pasien->poli_tujuan ?: '-' }}</td>
-                                    <td>{{ \Illuminate\Support\Str::limit((string) $pasien->keluhan, 60) }}</td>
+                                    <td class="nurse-patient-complaint" title="{{ $pasien->keluhan }}">{{ \Illuminate\Support\Str::limit((string) $pasien->keluhan, 60) }}</td>
                                     <td><span class="status-badge status-{{ $pasien->status }}">{{ $pasien->status === 'menunggu' ? 'Menunggu' : ($pasien->status === 'diproses' ? 'Diproses' : 'Selesai') }}</span></td>
-                                    <td class="action-buttons">
-                                        <button type="button" class="btn btn-warning btn-sm" onclick="updateStatus({{ $pasien->id }}, '{{ $pasien->status }}')">Proses</button>
-                                        <button type="button" class="btn btn-info btn-sm" onclick="editDataMedis({{ $pasien->id }})">Edit Medis</button>
-                                        <a href="{{ route('pasien.edit-keluhan', $pasien->id) }}" class="btn btn-purple btn-sm">Edit Keluhan</a>
-                                        <button type="button" class="btn btn-primary btn-sm" onclick="lihatDetail({{ $pasien->id }})">Detail</button>
-                                        @if($pasien->status === 'menunggu')
-                                            <button type="button" class="btn btn-secondary btn-sm" onclick="kirimKeDokter({{ $pasien->id }})">Kirim ke Dokter</button>
-                                        @endif
+                                    <td>
+                                        <div class="nurse-patient-actions">
+                                            <button type="button" class="btn btn-warning btn-sm" onclick="updateStatus({{ $pasien->id }}, '{{ $pasien->status }}')">Proses</button>
+                                            <button type="button" class="btn btn-info btn-sm" onclick="editDataMedis({{ $pasien->id }})">Edit Medis</button>
+                                            <a href="{{ route('pasien.edit-keluhan', $pasien->id) }}" class="btn btn-purple btn-sm">Edit Keluhan</a>
+                                            <button type="button" class="btn btn-primary btn-sm" onclick="lihatDetail({{ $pasien->id }})">Detail</button>
+                                            @if($pasien->status === 'menunggu')
+                                                <button type="button" class="btn btn-secondary btn-sm" onclick="kirimKeDokter({{ $pasien->id }})">Kirim ke Dokter</button>
+                                            @endif
+                                        </div>
                                     </td>
                                 </tr>
                             @empty
@@ -220,7 +623,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="ajax-pagination-wrap">
+                <div class="ajax-pagination-wrap nurse-list-footer">
                     <p class="ajax-pagination-summary" id="nursePaginationSummary"></p>
                     <div class="ajax-pagination" id="nursePagination"></div>
                 </div>
@@ -266,6 +669,18 @@
                 return icons[name] || icons.note;
             }
 
+            function nurseStatusLabel(status) {
+                return status === 'selesai' ? 'Selesai' : (status === 'diproses' ? 'Diproses' : 'Menunggu');
+            }
+
+            function nurseGenderLabel(gender) {
+                return gender === 'L' ? 'Laki-laki' : (gender === 'P' ? 'Perempuan' : '-');
+            }
+
+            function nurseInitial(name) {
+                return String(name || 'P').trim().charAt(0).toUpperCase() || 'P';
+            }
+
             function paginationPages(currentPage, lastPage) {
                 if (lastPage <= 7) return Array.from({ length: lastPage }, (_, index) => index + 1);
 
@@ -308,6 +723,8 @@
                         pasienData = payload.data || [];
                         currentPatientPage = payload.pagination.current_page;
                         updateNurseStats(payload.summary || {});
+                        const patientCount = document.getElementById('nurseListCount');
+                        if (patientCount) patientCount.textContent = `${payload.pagination.total ?? 0} pasien`;
 
                         if (currentView === 'dashboard') {
                             renderDashboardTable();
@@ -365,13 +782,18 @@
 
                         return `
                             <tr>
-                                <td>${escapeHtml(date.toLocaleDateString('id-ID'))}<br><small>${escapeHtml(date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }))}</small></td>
-                                <td><strong>${escapeHtml(patient.nama_lengkap)}</strong><br><small>${patient.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan'}</small></td>
+                                <td>${escapeHtml(date.toLocaleDateString('id-ID'))}<br><small class="nurse-patient-time">${escapeHtml(date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }))}</small></td>
+                                <td>
+                                    <span class="nurse-patient-name">
+                                        <strong>${escapeHtml(patient.nama_lengkap)}</strong>
+                                        <small>${escapeHtml(nurseGenderLabel(patient.jenis_kelamin))}</small>
+                                    </span>
+                                </td>
                                 <td>${escapeHtml(patient.usia)} tahun</td>
                                 <td>${escapeHtml(patient.poli_tujuan || '-')}</td>
-                                <td title="${escapeHtml(patient.keluhan || '')}">${escapeHtml(patient.keluhan ? `${patient.keluhan.slice(0, 60)}${patient.keluhan.length > 60 ? '...' : ''}` : '-')}</td>
+                                <td class="nurse-patient-complaint" title="${escapeHtml(patient.keluhan || '')}">${escapeHtml(patient.keluhan ? `${patient.keluhan.slice(0, 60)}${patient.keluhan.length > 60 ? '...' : ''}` : '-')}</td>
                                 <td><span class="status-badge ${statusClass}">${statusText}</span></td>
-                                <td class="action-buttons">${actions}</td>
+                                <td><div class="nurse-patient-actions">${actions}</div></td>
                             </tr>
                         `;
                     }).join('')
@@ -381,12 +803,25 @@
             function showDashboard() {
                 currentView = 'dashboard';
                 document.getElementById('contentArea').innerHTML = `
-                    <section class="surface-panel">
-                        <div class="section-heading">
-                            <h2>Daftar Pasien dan Keluhan</h2>
+                    <section class="surface-panel nurse-list-panel">
+                        <div class="section-heading nurse-list-heading">
+                            <div class="nurse-list-heading-copy">
+                                <p>Pasien Masuk</p>
+                                <h2>Daftar Pasien dan Keluhan</h2>
+                            </div>
+                            <span class="nurse-list-count" id="nurseListCount">${escapeHtml(document.getElementById('nurseTotalPasien')?.textContent || '0')} pasien</span>
                         </div>
                         <div class="table-scroll">
-                            <table>
+                            <table class="nurse-patient-table">
+                                <colgroup>
+                                    <col class="nurse-col-date">
+                                    <col class="nurse-col-patient">
+                                    <col class="nurse-col-age">
+                                    <col class="nurse-col-poli">
+                                    <col>
+                                    <col class="nurse-col-status">
+                                    <col class="nurse-col-actions">
+                                </colgroup>
                                 <thead>
                                     <tr>
                                         <th>Tanggal</th>
@@ -401,7 +836,7 @@
                                 <tbody id="nursePatientTableBody"></tbody>
                             </table>
                         </div>
-                        <div class="ajax-pagination-wrap">
+                        <div class="ajax-pagination-wrap nurse-list-footer">
                             <p class="ajax-pagination-summary" id="nursePaginationSummary"></p>
                             <div class="ajax-pagination" id="nursePagination"></div>
                         </div>
@@ -574,35 +1009,70 @@
                         currentEditId = id;
 
                         document.body.insertAdjacentHTML('beforeend', `
-                            <div class="modal" id="editMedisModal">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h3>Edit Data Medis Pasien</h3>
+                            <div class="modal nurse-edit-modal" id="editMedisModal">
+                                <div class="modal-content nurse-edit-dialog">
+                                    <div class="modal-header nurse-edit-header">
+                                        <div class="nurse-edit-header-copy">
+                                            <small>Pemeriksaan awal</small>
+                                            <h3>Edit Data Medis Pasien</h3>
+                                        </div>
                                         <button type="button" class="close-modal" onclick="closeModal('editMedisModal')" aria-label="Tutup modal">&times;</button>
                                     </div>
-                                    <div class="form-grid">
-                                        <div class="form-subsection">
-                                            <h3>${escapeHtml(data.nama_lengkap)}</h3>
-                                            <p class="muted">${escapeHtml(data.keluhan || '-')}</p>
-                                        </div>
-                                        <div class="form-grid two">
-                                            ${modalField('Tekanan Darah', 'edit_tekanan_darah', 'text', 'activity', data.tekanan_darah || '', 'placeholder="120/80"')}
-                                            ${modalField('Suhu Tubuh', 'edit_suhu', 'number', 'thermometer', data.suhu || '', 'step="0.1" placeholder="36.5"')}
-                                            ${modalField('Berat Badan', 'edit_berat_badan', 'number', 'scale', data.berat_badan || '', 'step="0.1" placeholder="65"')}
-                                            ${modalField('Tinggi Badan', 'edit_tinggi_badan', 'number', 'ruler', data.tinggi_badan || '', 'placeholder="165"')}
-                                        </div>
-                                        ${modalField('Catatan Perawat', 'edit_catatan_perawat', 'textarea', 'clipboard', data.catatan_perawat || '', 'rows="3"')}
-                                        <div class="form-group">
-                                            <label for="edit_dokter_id">Dokter Tujuan</label>
-                                            <div class="field-control">
-                                                <span class="field-icon" aria-hidden="true">${icon('doctor')}</span>
-                                                <select id="edit_dokter_id">
-                                                    ${daftarDokter.map(dokter => `<option value="${escapeHtml(dokter.id)}" ${Number(data.dokter_id) === Number(dokter.id) ? 'selected' : ''}>dr. ${escapeHtml(dokter.name)} (${formatPoliLabel(dokter.poli)})</option>`).join('')}
-                                                </select>
+                                    <div class="nurse-edit-body">
+                                        <section class="nurse-edit-patient-card">
+                                            <span class="nurse-edit-avatar" aria-hidden="true">${escapeHtml(nurseInitial(data.nama_lengkap))}</span>
+                                            <div class="nurse-edit-patient-copy">
+                                                <h4>${escapeHtml(data.nama_lengkap)}</h4>
+                                                <div class="nurse-edit-meta">
+                                                    <span class="nurse-edit-meta-pill">${escapeHtml(data.usia ?? '-')} tahun</span>
+                                                    <span class="nurse-edit-meta-pill">${escapeHtml(nurseGenderLabel(data.jenis_kelamin))}</span>
+                                                    <span class="status-badge status-${escapeHtml(data.status || 'menunggu')}">${escapeHtml(nurseStatusLabel(data.status))}</span>
+                                                </div>
                                             </div>
-                                        </div>
+                                            <div class="nurse-edit-complaint">
+                                                <span>Keluhan utama</span>
+                                                <p>${escapeHtml(data.keluhan || '-')}</p>
+                                            </div>
+                                        </section>
+
+                                        <section class="nurse-edit-section">
+                                            <div class="nurse-edit-section-heading">
+                                                <p>Pemeriksaan awal</p>
+                                                <h4>Tanda Vital</h4>
+                                            </div>
+                                            <div class="form-grid two">
+                                                ${modalField('Tekanan Darah', 'edit_tekanan_darah', 'text', 'activity', data.tekanan_darah || '', 'placeholder="120/80"')}
+                                                ${modalField('Suhu Tubuh', 'edit_suhu', 'number', 'thermometer', data.suhu || '', 'step="0.1" placeholder="36.5"')}
+                                                ${modalField('Berat Badan', 'edit_berat_badan', 'number', 'scale', data.berat_badan || '', 'step="0.1" placeholder="65"')}
+                                                ${modalField('Tinggi Badan', 'edit_tinggi_badan', 'number', 'ruler', data.tinggi_badan || '', 'placeholder="165"')}
+                                            </div>
+                                        </section>
+
+                                        <section class="nurse-edit-section">
+                                            <div class="nurse-edit-section-heading">
+                                                <p>Catatan</p>
+                                                <h4>Catatan Perawat</h4>
+                                            </div>
+                                            ${modalField('Catatan Perawat', 'edit_catatan_perawat', 'textarea', 'clipboard', data.catatan_perawat || '', 'rows="3"')}
+                                        </section>
+
+                                        <section class="nurse-edit-section">
+                                            <div class="nurse-edit-section-heading">
+                                                <p>Tujuan Lanjutan</p>
+                                                <h4>Dokter Tujuan</h4>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="edit_dokter_id">Dokter Tujuan</label>
+                                                <div class="field-control">
+                                                    <span class="field-icon" aria-hidden="true">${icon('doctor')}</span>
+                                                    <select id="edit_dokter_id">
+                                                        ${daftarDokter.map(dokter => `<option value="${escapeHtml(dokter.id)}" ${Number(data.dokter_id) === Number(dokter.id) ? 'selected' : ''}>dr. ${escapeHtml(dokter.name)} (${formatPoliLabel(dokter.poli)})</option>`).join('')}
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </section>
                                     </div>
-                                    <div class="inline-actions">
+                                    <div class="nurse-edit-footer">
                                         <button type="button" class="btn btn-secondary" onclick="closeModal('editMedisModal')">Batal</button>
                                         <button type="button" class="btn btn-primary" onclick="saveDataMedis()">Simpan Perubahan</button>
                                     </div>
@@ -674,30 +1144,68 @@
                     })
                     .then(data => {
                         document.body.insertAdjacentHTML('beforeend', `
-                            <div class="modal" id="detailModal">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h3>Detail Pasien</h3>
+                            <div class="modal nurse-detail-modal" id="detailModal">
+                                <div class="modal-content nurse-detail-dialog">
+                                    <div class="modal-header nurse-detail-header">
+                                        <div class="nurse-detail-header-copy">
+                                            <small>Data Pasien</small>
+                                            <h3>Detail Pasien</h3>
+                                        </div>
                                         <button type="button" class="close-modal" onclick="closeModal('detailModal')" aria-label="Tutup modal">&times;</button>
                                     </div>
-                                    <div class="section-title">Data Diri</div>
-                                    ${detailRow('Nama', data.nama_lengkap)}
-                                    ${detailRow('Jenis Kelamin', data.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan')}
-                                    ${detailRow('Usia', `${data.usia || '-'} tahun`)}
-                                    ${detailRow('No. Telepon', data.no_telp || '-')}
-                                    ${detailRow('Alamat', data.alamat || '-')}
-                                    ${detailRow('Poli Tujuan', data.poli_tujuan || '-')}
-                                    <div class="section-title">Data Pemeriksaan</div>
-                                    ${detailRow('Tekanan Darah', data.tekanan_darah || '-')}
-                                    ${detailRow('Suhu', data.suhu ? `${data.suhu} C` : '-')}
-                                    ${detailRow('Berat Badan', data.berat_badan ? `${data.berat_badan} kg` : '-')}
-                                    ${detailRow('Tinggi Badan', data.tinggi_badan ? `${data.tinggi_badan} cm` : '-')}
-                                    <div class="section-title">Keluhan dan Catatan</div>
-                                    ${detailRow('Keluhan', data.keluhan || '-')}
-                                    ${detailRow('Catatan Perawat', data.catatan_perawat || '-')}
-                                    ${detailRow('Status', data.status || '-')}
-                                    ${detailRow('Dokter', data.dokter || '-')}
-                                    <div class="inline-actions">
+                                    <div class="nurse-detail-body">
+                                        <section class="nurse-detail-hero">
+                                            <span class="nurse-detail-avatar" aria-hidden="true">${escapeHtml(nurseInitial(data.nama_lengkap))}</span>
+                                            <div class="nurse-detail-hero-copy">
+                                                <h4>${escapeHtml(data.nama_lengkap || '-')}</h4>
+                                                <div class="nurse-detail-meta">
+                                                    <span class="nurse-detail-meta-pill">${escapeHtml(data.usia ?? '-')} tahun</span>
+                                                    <span class="nurse-detail-meta-pill">${escapeHtml(nurseGenderLabel(data.jenis_kelamin))}</span>
+                                                    <span class="nurse-detail-meta-pill">${escapeHtml(data.poli_tujuan || '-')}</span>
+                                                    <span class="status-badge status-${escapeHtml(data.status || 'menunggu')}">${escapeHtml(nurseStatusLabel(data.status))}</span>
+                                                </div>
+                                            </div>
+                                        </section>
+
+                                        <section class="nurse-detail-section">
+                                            <div class="nurse-detail-section-heading">
+                                                <p>Identitas</p>
+                                                <h4>Data Diri</h4>
+                                            </div>
+                                            <div class="nurse-detail-grid">
+                                                ${detailField('No. Telepon', data.no_telp || '-')}
+                                                ${detailField('Poli Tujuan', data.poli_tujuan || '-')}
+                                                ${detailField('Jenis Kelamin', nurseGenderLabel(data.jenis_kelamin))}
+                                                ${detailField('Usia', `${data.usia || '-'} tahun`)}
+                                                ${detailField('Alamat', data.alamat || '-')}
+                                            </div>
+                                        </section>
+
+                                        <section class="nurse-detail-section">
+                                            <div class="nurse-detail-section-heading">
+                                                <p>Pemeriksaan Awal</p>
+                                                <h4>Data Medis</h4>
+                                            </div>
+                                            <div class="nurse-detail-grid">
+                                                ${detailField('Tekanan Darah', data.tekanan_darah || '-')}
+                                                ${detailField('Suhu', data.suhu ? `${data.suhu} C` : '-')}
+                                                ${detailField('Berat Badan', data.berat_badan ? `${data.berat_badan} kg` : '-')}
+                                                ${detailField('Tinggi Badan', data.tinggi_badan ? `${data.tinggi_badan} cm` : '-')}
+                                                ${detailField('Dokter', data.dokter || '-')}
+                                                ${detailField('Status', nurseStatusLabel(data.status))}
+                                            </div>
+                                        </section>
+
+                                        <section class="nurse-detail-section">
+                                            <div class="nurse-detail-section-heading">
+                                                <p>Konsultasi</p>
+                                                <h4>Keluhan dan Catatan</h4>
+                                            </div>
+                                            ${detailNote('Keluhan', data.keluhan || '-')}
+                                            ${detailNote('Catatan Perawat', data.catatan_perawat || '-')}
+                                        </section>
+                                    </div>
+                                    <div class="nurse-detail-footer">
                                         <button type="button" class="btn btn-secondary" onclick="closeModal('detailModal')">Tutup</button>
                                     </div>
                                 </div>
@@ -708,8 +1216,22 @@
                     .catch(error => alert(error.message || 'Gagal memuat detail pasien.'));
             }
 
-            function detailRow(label, value) {
-                return `<div class="info-row"><div class="info-label">${escapeHtml(label)}</div><div class="info-value">${escapeHtml(value)}</div></div>`;
+            function detailField(label, value) {
+                return `
+                    <div class="nurse-detail-field">
+                        <span>${escapeHtml(label)}</span>
+                        <strong>${escapeHtml(value)}</strong>
+                    </div>
+                `;
+            }
+
+            function detailNote(label, value) {
+                return `
+                    <div class="nurse-detail-note">
+                        <span>${escapeHtml(label)}</span>
+                        <div class="nurse-detail-note-box">${escapeHtml(value)}</div>
+                    </div>
+                `;
             }
 
             function closeModal(modalId) {

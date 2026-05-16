@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Pasien;
 use App\Traits\LogsActivity;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class KeluhanController extends Controller
@@ -85,13 +86,56 @@ class KeluhanController extends Controller
             ->with('success', 'Konsultasi berhasil dikirim! Perawat akan segera memproses.');
     }
 
-    public function riwayat()
+    public function riwayat(Request $request)
     {
-        $riwayat = Pasien::where('user_id', auth()->id())
-            ->with('dokter', 'perawat')
-            ->latest()
-            ->get();
+        $allowedStatuses = ['menunggu', 'diproses', 'selesai'];
+        $requestedStatus = $request->query('status');
+        $status = in_array($requestedStatus, $allowedStatuses, true) ? $requestedStatus : null;
+        $complaintsQuery = Pasien::where('user_id', auth()->id());
 
-        return view('keluhan.riwayat', compact('riwayat'));
+        $summary = [
+            'total' => (clone $complaintsQuery)->count(),
+            'active' => (clone $complaintsQuery)->whereIn('status', ['menunggu', 'diproses'])->count(),
+            'completed' => (clone $complaintsQuery)->where('status', 'selesai')->count(),
+        ];
+
+        $riwayat = (clone $complaintsQuery)
+            ->with('dokter', 'perawat')
+            ->when($status, fn ($query) => $query->where('status', $status))
+            ->latest()
+            ->paginate(5)
+            ->withQueryString();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'data' => $riwayat->getCollection()->map(fn (Pasien $item) => [
+                    'created_at' => $item->created_at?->toISOString(),
+                    'created_at_label' => $item->created_at?->format('d/m/Y H:i'),
+                    'poli_tujuan' => $item->poli_tujuan,
+                    'keluhan' => Str::limit((string) $item->keluhan, 60),
+                    'tekanan_darah' => $item->tekanan_darah,
+                    'suhu' => $item->suhu,
+                    'status' => $item->status,
+                    'dokter' => $item->dokter?->name,
+                ])->values(),
+                'pagination' => $this->paginationPayload($riwayat),
+                'summary' => $summary,
+                'filter' => $status ?? 'semua',
+            ]);
+        }
+
+        return view('keluhan.riwayat', compact('riwayat', 'summary', 'status'));
+    }
+
+    private function paginationPayload($paginator): array
+    {
+        return [
+            'current_page' => $paginator->currentPage(),
+            'last_page' => $paginator->lastPage(),
+            'per_page' => $paginator->perPage(),
+            'total' => $paginator->total(),
+            'from' => $paginator->firstItem(),
+            'to' => $paginator->lastItem(),
+        ];
     }
 }
