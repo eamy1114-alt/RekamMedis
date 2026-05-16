@@ -1,98 +1,154 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registrasi Akun Pasien - Rekam Medis Digital</title>
-    <style>
-        body {
-            font-family: 'Poppins', sans-serif;
-            background: linear-gradient(120deg, #e0f2f1, #b2dfdb);
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
-        .register-box {
-            background: white;
-            padding: 40px 50px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-            width: 450px;
-            text-align: center;
-        }
-        h2 { color: #00796b; margin-bottom: 15px; }
-        label { display: block; text-align: left; margin-top: 15px; font-weight: 600; color: #004d40; }
-        input {
-            width: 100%;
-            padding: 10px;
-            margin-top: 6px;
-            border: 1px solid #b2dfdb;
-            border-radius: 6px;
-            font-size: 15px;
-        }
-        button {
-            background-color: #00796b;
-            color: white;
-            border: none;
-            width: 100%;
-            padding: 12px;
-            border-radius: 8px;
-            margin-top: 25px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        button:hover { background-color: #004d40; }
-        .link { margin-top: 15px; font-size: 14px; }
-        a { color: #00796b; text-decoration: none; }
-        .error {
-            background: #ffcdd2;
-            color: #c62828;
-            padding: 10px;
-            border-radius: 6px;
-            margin-bottom: 15px;
-        }
-    </style>
     <link rel="stylesheet" href="{{ asset('css/app-theme.css') }}">
 </head>
-<body>
-    <div class="register-box">
-        <h2>Formulir Registrasi Pasien</h2>
-        
-        @if($errors->any())
-            <div class="error">
-                @foreach($errors->all() as $error)
-                    {{ $error }}<br>
-                @endforeach
-            </div>
-        @endif
-        
-        <form method="POST" action="{{ url('/register/pasien') }}">
-            @csrf
-            <label>Nama Lengkap</label>
-            <input type="text" name="name" required>
-            <label>NIK</label>
-            <input type="text" name="nik" maxlength="16" pattern="[0-9]{16}" required>
-            <label>Email</label>
-            <input type="email" name="email" required>
-            <label>Username</label>
-            <input type="text" name="username" required>
-            <label>Password</label>
-            <input type="password" name="password" required>
-            <label>Konfirmasi Password</label>
-            <input type="password" name="password_confirmation" required>
-            <label>Tanggal Lahir</label>
-            <input type="date" name="tanggal_lahir" required>
+<body class="registration-page">
+    <a href="{{ url('/home') }}" class="back-home-link" aria-label="Kembali ke beranda">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="M12 19l-7-7 7-7"></path>
+        </svg>
+        <span>Kembali ke Beranda</span>
+    </a>
 
-            <button type="submit">Daftar Sekarang</button>
-        </form>
-        <div class="link">
-            <a href="{{ url('/home') }}">â† Kembali ke Beranda</a>
-        </div>
-    </div>
+    <main class="registration-shell">
+        <section class="registration-card">
+            <div class="registration-header">
+                <img src="{{ asset('rekam-medis-logo.svg') }}" alt="Logo Rekam Medis Digital" class="registration-logo">
+                <div>
+                    <p class="registration-kicker">Registrasi Pasien</p>
+                    <h1>Buat akun pasien baru</h1>
+                    <p>Lengkapi data berikut untuk mulai menggunakan layanan rekam medis digital.</p>
+                </div>
+            </div>
+
+            <div class="registration-body">
+                @if($errors->any())
+                    <div class="registration-alert alert-error">
+                        @foreach($errors->all() as $error)
+                            {{ $error }}<br>
+                        @endforeach
+                    </div>
+                @endif
+
+                <form method="POST" action="{{ url('/register/pasien') }}">
+                    @csrf
+
+                    <div class="registration-grid">
+                        <div class="registration-field is-full">
+                            <label for="name">Nama Lengkap</label>
+                            <div class="field-control">
+                                <span class="field-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M20 21a8 8 0 0 0-16 0"></path>
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                    </svg>
+                                </span>
+                                <input id="name" type="text" name="name" value="{{ old('name') }}" required autocomplete="name">
+                            </div>
+                        </div>
+
+                        <div class="registration-field">
+                            <label for="nik">NIK</label>
+                            <div class="field-control">
+                                <span class="field-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24">
+                                        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                                        <path d="M7 9h4"></path>
+                                        <path d="M7 13h6"></path>
+                                        <circle cx="17" cy="11" r="2"></circle>
+                                    </svg>
+                                </span>
+                                <input id="nik" type="text" name="nik" value="{{ old('nik') }}" maxlength="16" pattern="[0-9]{16}" required inputmode="numeric">
+                            </div>
+                        </div>
+
+                        <div class="registration-field">
+                            <label for="tanggal_lahir">Tanggal Lahir</label>
+                            <div class="field-control">
+                                <span class="field-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M8 2v4"></path>
+                                        <path d="M16 2v4"></path>
+                                        <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                        <path d="M3 10h18"></path>
+                                    </svg>
+                                </span>
+                                <input id="tanggal_lahir" type="date" name="tanggal_lahir" value="{{ old('tanggal_lahir') }}" required>
+                            </div>
+                        </div>
+
+                        <div class="registration-field">
+                            <label for="email">Email</label>
+                            <div class="field-control">
+                                <span class="field-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24">
+                                        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                                        <path d="m3 7 9 6 9-6"></path>
+                                    </svg>
+                                </span>
+                                <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email">
+                            </div>
+                        </div>
+
+                        <div class="registration-field">
+                            <label for="username">Username</label>
+                            <div class="field-control">
+                                <span class="field-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24">
+                                        <circle cx="12" cy="12" r="4"></circle>
+                                        <path d="M16 8v5a4 4 0 1 0 4-4"></path>
+                                        <path d="M20 13a8 8 0 1 1-2.34-5.66"></path>
+                                    </svg>
+                                </span>
+                                <input id="username" type="text" name="username" value="{{ old('username') }}" required autocomplete="username">
+                            </div>
+                        </div>
+
+                        <div class="registration-field">
+                            <label for="password">Password</label>
+                            <div class="field-control">
+                                <span class="field-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24">
+                                        <rect x="5" y="10" width="14" height="10" rx="2"></rect>
+                                        <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+                                    </svg>
+                                </span>
+                                <input id="password" type="password" name="password" required autocomplete="new-password">
+                            </div>
+                        </div>
+
+                        <div class="registration-field">
+                            <label for="password_confirmation">Konfirmasi Password</label>
+                            <div class="field-control">
+                                <span class="field-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path>
+                                        <path d="m9 12 2 2 4-4"></path>
+                                    </svg>
+                                </span>
+                                <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="registration-actions">
+                        <button type="submit" class="registration-submit">Daftar Sekarang</button>
+                    </div>
+                </form>
+
+                <p class="registration-footer">
+                    Sudah memiliki akun?
+                    <a href="{{ route('login') }}">Masuk di sini</a>
+                </p>
+            </div>
+        </section>
+    </main>
+
     <script src="{{ asset('js/password-toggle.js') }}"></script>
 </body>
 </html>
-

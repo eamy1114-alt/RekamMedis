@@ -9,6 +9,8 @@ use App\Models\DataVK;
 use App\Models\LogAktivitas;
 use App\Models\AksesRekamMedis;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Str;
 
 class DashboardController extends Controller
 {
@@ -30,9 +32,9 @@ class DashboardController extends Controller
         $dataVK = DataVK::orderByDesc('tahun')
             ->orderByDesc('bulan')
             ->latest('id')
-            ->paginate(20);
-        $users = User::orderBy('created_at', 'desc')->paginate(20);
-        $logs = LogAktivitas::with('user')->orderBy('created_at', 'desc')->paginate(30);
+            ->paginate(10, ['*'], 'vk_page');
+        $users = User::orderBy('created_at', 'desc')->paginate(10, ['*'], 'users_page');
+        $logs = LogAktivitas::with('user')->orderBy('created_at', 'desc')->paginate(10, ['*'], 'logs_page');
         
         return view('dashboard.admin', compact(
             'totalUsers', 'totalDokter', 'totalPerawat', 'totalPasienUser',
@@ -50,7 +52,8 @@ class DashboardController extends Controller
         // Hanya tampilkan pasien yang memang ditujukan ke dokter yang login.
         $antrianPasien = Pasien::where('status', 'diproses')
             ->where('dokter_id', auth()->id())
-            ->get();
+            ->latest()
+            ->paginate(10, ['*'], 'queue_page');
         
         $totalPasien = Pasien::where('dokter_id', auth()->id())->count();
         $totalRekamMedis = RekamMedis::where('dokter_id', auth()->id())->count();
@@ -70,7 +73,7 @@ class DashboardController extends Controller
      */
     public function perawat()
     {
-        $pasiens = Pasien::with('perawat', 'dokter')->latest()->get();
+        $pasiens = Pasien::with('perawat', 'dokter')->latest()->paginate(10);
         $totalPasienHariIni = Pasien::whereDate('created_at', today())->count();
         $totalPasienMenunggu = Pasien::where('status', 'menunggu')->count();
         $totalPasienDiproses = Pasien::where('status', 'diproses')->count();
@@ -93,12 +96,12 @@ class DashboardController extends Controller
         $dataPasien = Pasien::where('user_id', $user->id)->latest()->first();
         $pasienIds = Pasien::where('user_id', $user->id)->pluck('id');
         
-        $rekamMedis = [];
+        $rekamMedis = RekamMedis::whereKey(-1)->paginate(10, ['*'], 'records_page');
         if ($pasienIds->isNotEmpty()) {
             $rekamMedis = RekamMedis::whereIn('pasien_id', $pasienIds)
                 ->with('dokter')
                 ->latest()
-                ->get();
+                ->paginate(10, ['*'], 'records_page');
         }
         
         $aksesRequests = AksesRekamMedis::when($pasienIds->isNotEmpty(), function ($query) use ($pasienIds) {
@@ -113,9 +116,12 @@ class DashboardController extends Controller
         // Riwayat keluhan pasien
         $riwayatKeluhan = Pasien::where('user_id', $user->id)
             ->latest()
-            ->get();
+            ->paginate(10, ['*'], 'complaints_page');
+        $keluhanAktif = Pasien::where('user_id', $user->id)
+            ->whereIn('status', ['menunggu', 'diproses'])
+            ->count();
         
-        return view('dashboard.pasien', compact('rekamMedis', 'aksesRequests', 'riwayatKeluhan', 'dataPasien'));
+        return view('dashboard.pasien', compact('rekamMedis', 'aksesRequests', 'riwayatKeluhan', 'dataPasien', 'keluhanAktif'));
     }
 
     public function adminSummary()
@@ -129,6 +135,137 @@ class DashboardController extends Controller
             'totalRekamMedis' => RekamMedis::count(),
             'totalDataVK' => DataVK::count(),
             'totalLogs' => LogAktivitas::count(),
+        ]);
+    }
+
+    public function adminLogs(Request $request)
+    {
+        $search = trim((string) $request->query('search', ''));
+        $date = $request->query('date');
+
+        $logs = LogAktivitas::query()
+            ->with('user')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($nestedQuery) use ($search) {
+                    $nestedQuery
+                        ->where('aktivitas', 'like', '%'.$search.'%')
+                        ->orWhere('detail', 'like', '%'.$search.'%')
+                        ->orWhereHas('user', function ($userQuery) use ($search) {
+                            $userQuery->where('name', 'like', '%'.$search.'%');
+                        });
+                });
+            })
+            ->when($date, fn ($query) => $query->whereDate('created_at', $date))
+            ->latest()
+            ->paginate(10);
+
+        return response()->json([
+            'data' => $logs->getCollection()->map(fn (LogAktivitas $log) => [
+                'created_at' => $log->created_at?->format('d/m/Y H:i:s'),
+                'user_name' => $log->user?->name ?? '-',
+                'aktivitas' => $log->aktivitas,
+                'ip_address' => $log->ip_address,
+                'detail' => Str::limit((string) $log->detail, 50),
+            ])->values(),
+            'pagination' => [
+                'current_page' => $logs->currentPage(),
+                'last_page' => $logs->lastPage(),
+                'per_page' => $logs->perPage(),
+                'total' => $logs->total(),
+                'from' => $logs->firstItem(),
+                'to' => $logs->lastItem(),
+            ],
+        ]);
+    }
+
+    public function adminDataVk(Request $request)
+    {
+        $search = Str::lower(trim((string) $request->query('search', '')));
+        $month = $request->query('month');
+        $year = $request->query('year');
+        $page = max((int) $request->query('page', 1), 1);
+
+        $query = DataVK::query()
+            ->when($month, fn ($dataQuery) => $dataQuery->where('bulan', $month))
+            ->when($year, fn ($dataQuery) => $dataQuery->where('tahun', $year))
+            ->orderByDesc('tahun')
+            ->orderByDesc('bulan')
+            ->latest('id');
+
+        if ($search !== '') {
+            $filtered = $query->get()
+                ->filter(fn (DataVK $data) => Str::contains(Str::lower((string) $data->nama_pasien), $search))
+                ->values();
+
+            $dataVK = new LengthAwarePaginator(
+                $filtered->forPage($page, 10)->values(),
+                $filtered->count(),
+                10,
+                $page,
+                ['path' => $request->url(), 'query' => $request->query()]
+            );
+        } else {
+            $dataVK = $query->paginate(10);
+        }
+
+        return response()->json([
+            'data' => $dataVK->getCollection()->map(fn (DataVK $data) => [
+                'id' => $data->id,
+                'tanggal' => $data->tanggal ? \Carbon\Carbon::parse($data->tanggal)->format('d/m/Y') : '-',
+                'nama_pasien' => $data->nama_pasien,
+                'no_rm' => $data->no_rm,
+                'diagnosa' => Str::limit((string) $data->diagnosa, 40),
+                'tindakan' => $data->tindakan,
+                'nama_dokter' => $data->nama_dokter,
+            ])->values(),
+            'pagination' => [
+                'current_page' => $dataVK->currentPage(),
+                'last_page' => $dataVK->lastPage(),
+                'per_page' => $dataVK->perPage(),
+                'total' => $dataVK->total(),
+                'from' => $dataVK->firstItem(),
+                'to' => $dataVK->lastItem(),
+            ],
+        ]);
+    }
+
+    public function adminUsers(Request $request)
+    {
+        $search = trim((string) $request->query('search', ''));
+        $role = $request->query('role');
+
+        $users = User::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($nestedQuery) use ($search) {
+                    $nestedQuery
+                        ->where('name', 'like', '%'.$search.'%')
+                        ->orWhere('username', 'like', '%'.$search.'%')
+                        ->orWhere('email', 'like', '%'.$search.'%');
+                });
+            })
+            ->when($role, fn ($query) => $query->where('role', $role))
+            ->latest()
+            ->paginate(10);
+
+        return response()->json([
+            'data' => $users->getCollection()->map(fn (User $user) => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'username' => $user->username,
+                'email' => $user->email,
+                'role' => $user->role,
+                'id_staff' => $user->id_dokter,
+                'poli' => $user->poli,
+                'email_verified' => $user->hasVerifiedEmail(),
+            ])->values(),
+            'pagination' => [
+                'current_page' => $users->currentPage(),
+                'last_page' => $users->lastPage(),
+                'per_page' => $users->perPage(),
+                'total' => $users->total(),
+                'from' => $users->firstItem(),
+                'to' => $users->lastItem(),
+            ],
         ]);
     }
 
@@ -168,6 +305,75 @@ class DashboardController extends Controller
         ]);
     }
 
+    public function dokterQueue()
+    {
+        $queue = Pasien::where('status', 'diproses')
+            ->where('dokter_id', auth()->id())
+            ->latest()
+            ->paginate(10);
+
+        return response()->json([
+            'data' => $queue->getCollection()
+                ->map(fn (Pasien $pasien) => $this->doctorQueuePayload($pasien))
+                ->values(),
+            'pagination' => $this->paginationPayload($queue),
+        ]);
+    }
+
+    public function perawatPatients()
+    {
+        $pasiens = Pasien::with('dokter')->latest()->paginate(10);
+
+        return response()->json([
+            'data' => $pasiens->getCollection()
+                ->map(fn (Pasien $pasien) => $this->nursePatientPayload($pasien))
+                ->values(),
+            'summary' => [
+                'total' => Pasien::count(),
+                'waiting' => Pasien::where('status', 'menunggu')->count(),
+                'processing' => Pasien::where('status', 'diproses')->count(),
+                'completed' => Pasien::where('status', 'selesai')->count(),
+            ],
+            'pagination' => $this->paginationPayload($pasiens),
+        ]);
+    }
+
+    public function pasienRecords()
+    {
+        $pasienIds = Pasien::where('user_id', auth()->id())->pluck('id');
+
+        $records = RekamMedis::whereIn('pasien_id', $pasienIds)
+            ->with('dokter')
+            ->latest()
+            ->paginate(10);
+
+        return response()->json([
+            'data' => $records->getCollection()->map(fn (RekamMedis $rekamMedis) => [
+                'id' => $rekamMedis->id,
+                'tanggal_pemeriksaan' => $rekamMedis->tanggal_pemeriksaan?->toDateString(),
+                'rumah_sakit' => $rekamMedis->rumah_sakit,
+                'dokter' => $rekamMedis->dokter?->name,
+            ])->values(),
+            'pagination' => $this->paginationPayload($records),
+        ]);
+    }
+
+    public function pasienComplaints()
+    {
+        $complaints = Pasien::where('user_id', auth()->id())
+            ->latest()
+            ->paginate(10);
+
+        return response()->json([
+            'data' => $complaints->getCollection()->map(fn (Pasien $pasien) => [
+                'created_at' => $pasien->created_at?->toISOString(),
+                'keluhan' => Str::limit((string) $pasien->keluhan, 50),
+                'status' => $pasien->status,
+            ])->values(),
+            'pagination' => $this->paginationPayload($complaints),
+        ]);
+    }
+
     public function pasienSummary()
     {
         $pasienIds = Pasien::where('user_id', auth()->id())->pluck('id');
@@ -203,5 +409,59 @@ class DashboardController extends Controller
                     'status' => $pasien->status,
                 ]),
         ]);
+    }
+
+    private function doctorQueuePayload(Pasien $pasien): array
+    {
+        $akses = AksesRekamMedis::where('dokter_id', auth()->id())
+            ->where('pasien_id', $pasien->id)
+            ->first();
+
+        return [
+            'id' => $pasien->id,
+            'nama_lengkap' => $pasien->nama_lengkap,
+            'usia' => $pasien->usia,
+            'tekanan_darah' => $pasien->tekanan_darah,
+            'suhu' => $pasien->suhu,
+            'keluhan' => $pasien->keluhan,
+            'catatan_perawat' => $pasien->catatan_perawat,
+            'status' => $pasien->status,
+            'created_at' => $pasien->created_at,
+            'has_active_access' => $akses?->isActive() ?? false,
+            'access_status' => $akses?->status,
+            'patient_has_account' => $pasien->user_id !== null,
+        ];
+    }
+
+    private function nursePatientPayload(Pasien $pasien): array
+    {
+        return [
+            'id' => $pasien->id,
+            'nama_lengkap' => $pasien->nama_lengkap,
+            'jenis_kelamin' => $pasien->jenis_kelamin,
+            'usia' => $pasien->usia,
+            'keluhan' => $pasien->keluhan,
+            'tekanan_darah' => $pasien->tekanan_darah,
+            'suhu' => $pasien->suhu,
+            'berat_badan' => $pasien->berat_badan,
+            'tinggi_badan' => $pasien->tinggi_badan,
+            'catatan_perawat' => $pasien->catatan_perawat,
+            'poli_tujuan' => $pasien->poli_tujuan,
+            'status' => $pasien->status,
+            'created_at' => $pasien->created_at,
+            'dokter' => $pasien->dokter?->name,
+        ];
+    }
+
+    private function paginationPayload($paginator): array
+    {
+        return [
+            'current_page' => $paginator->currentPage(),
+            'last_page' => $paginator->lastPage(),
+            'per_page' => $paginator->perPage(),
+            'total' => $paginator->total(),
+            'from' => $paginator->firstItem(),
+            'to' => $paginator->lastItem(),
+        ];
     }
 }

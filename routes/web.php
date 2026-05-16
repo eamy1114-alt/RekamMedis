@@ -251,8 +251,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // API untuk mengambil permintaan akses pasien
     Route::get('/api/akses-requests', [AksesController::class, 'getRequests'])->middleware('role:pasien');
     Route::get('/api/dashboard/pasien', [DashboardController::class, 'pasienSummary'])->middleware('role:pasien');
+    Route::get('/api/dashboard/pasien/records', [DashboardController::class, 'pasienRecords'])->middleware('role:pasien');
+    Route::get('/api/dashboard/pasien/complaints', [DashboardController::class, 'pasienComplaints'])->middleware('role:pasien');
     Route::get('/api/dashboard/dokter', [DashboardController::class, 'dokterSummary'])->middleware('role:dokter');
+    Route::get('/api/dashboard/dokter/queue', [DashboardController::class, 'dokterQueue'])->middleware('role:dokter');
+    Route::get('/api/dashboard/perawat/patients', [DashboardController::class, 'perawatPatients'])->middleware('role:perawat');
     Route::get('/api/dashboard/admin', [DashboardController::class, 'adminSummary'])->middleware('role:admin');
+    Route::get('/api/dashboard/admin/data-vk', [DashboardController::class, 'adminDataVk'])->middleware('role:admin');
+    Route::get('/api/dashboard/admin/users', [DashboardController::class, 'adminUsers'])->middleware('role:admin');
+    Route::get('/api/dashboard/admin/logs', [DashboardController::class, 'adminLogs'])->middleware('role:admin');
     Route::get('/api/patient-accounts/search', [PasienController::class, 'searchRegisteredAccounts'])->middleware('role:perawat');
 });
 

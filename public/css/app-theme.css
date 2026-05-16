@@ -135,7 +135,7 @@ button,
     font-weight: 600 !important;
 }
 
-button:not(.btn-back):not(.btn-secondary):not(.btn-delete):not(.btn-deny):not(.patient-search-option):not(.password-toggle-button),
+button:not(.btn-back):not(.btn-secondary):not(.btn-delete):not(.btn-deny):not(.patient-search-option):not(.password-toggle-button):not(.dropbtn):not(.menu-toggle),
 .btn-primary,
 .btn-teal,
 .primary-button {
@@ -143,7 +143,7 @@ button:not(.btn-back):not(.btn-secondary):not(.btn-delete):not(.btn-deny):not(.p
     color: #fff !important;
 }
 
-button:not(.btn-back):not(.btn-secondary):not(.btn-delete):not(.btn-deny):not(.patient-search-option):not(.password-toggle-button):hover,
+button:not(.btn-back):not(.btn-secondary):not(.btn-delete):not(.btn-deny):not(.patient-search-option):not(.password-toggle-button):not(.dropbtn):not(.menu-toggle):hover,
 .btn-primary:hover,
 .btn-teal:hover,
 .primary-button:hover {
@@ -324,15 +324,191 @@ footer {
     box-shadow: var(--app-shadow) !important;
 }
 
-.hero {
-    border-radius: 8px !important;
-    box-shadow: var(--app-shadow);
-}
-
 .landing-page {
     background:
-        linear-gradient(rgba(8, 47, 43, 0.18), rgba(8, 47, 43, 0.18)),
-        url('https://images.unsplash.com/photo-1588776814546-84e7c43b0a8a?auto=format&fit=crop&w=1600&q=80') center / cover no-repeat !important;
+        linear-gradient(90deg, rgba(8, 47, 43, 0.88), rgba(8, 47, 43, 0.54) 48%, rgba(8, 47, 43, 0.34)),
+        url('/login-background-hospital.png') center / cover no-repeat fixed !important;
+}
+
+.registration-page {
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 20px;
+    background:
+        linear-gradient(rgba(243, 248, 246, 0.9), rgba(243, 248, 246, 0.94)),
+        url('/login-background-hospital.png') center / cover no-repeat fixed !important;
+}
+
+.registration-shell {
+    width: min(640px, 100%);
+}
+
+.registration-card {
+    border: 1px solid var(--app-line);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.12);
+    overflow: hidden;
+}
+
+.registration-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 26px 28px 20px;
+    border-bottom: 1px solid var(--app-line);
+    background: linear-gradient(135deg, rgba(223, 243, 237, 0.88), rgba(255, 255, 255, 0.96));
+}
+
+.registration-logo {
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    display: block;
+    object-fit: contain;
+    border: 1px solid var(--app-line);
+    border-radius: 8px;
+    background: #fff;
+}
+
+.registration-kicker {
+    margin-bottom: 4px;
+    color: var(--app-green);
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.registration-header h1 {
+    font-size: 1.35rem;
+    line-height: 1.25;
+}
+
+.registration-header p {
+    margin-top: 4px;
+    color: var(--app-muted);
+    font-size: 0.88rem;
+}
+
+.registration-body {
+    padding: 24px 28px 28px;
+}
+
+.registration-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 16px;
+}
+
+.registration-field.is-full {
+    grid-column: 1 / -1;
+}
+
+.registration-field label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.field-control {
+    position: relative;
+}
+
+.field-control > input,
+.field-control > select,
+.field-control .password-field,
+.field-control .password-field input {
+    width: 100%;
+}
+
+.field-control > input,
+.field-control > select,
+.field-control .password-field input {
+    min-height: 46px;
+    padding-left: 44px !important;
+}
+
+.field-icon {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    left: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--app-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.field-icon svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.registration-actions {
+    margin-top: 24px;
+}
+
+.registration-submit {
+    width: 100%;
+    min-height: 46px;
+}
+
+.registration-alert {
+    margin-bottom: 20px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+}
+
+.registration-footer {
+    margin-top: 18px;
+    color: var(--app-muted);
+    font-size: 0.88rem;
+    text-align: center;
+}
+
+.back-home-link {
+    position: fixed;
+    top: 22px;
+    left: 22px;
+    z-index: 3;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    border: 1px solid rgba(15, 118, 110, 0.16);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--app-green-strong);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    text-decoration: none;
+}
+
+.back-home-link:hover {
+    background: #fff;
+    text-decoration: none;
+}
+
+.back-home-link svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 @media (max-width: 768px) {
@@ -343,5 +519,29 @@ footer {
     .container {
         padding-left: 16px !important;
         padding-right: 16px !important;
+    }
+
+    .registration-page {
+        align-items: flex-start;
+        padding-top: 88px;
+    }
+
+    .registration-header,
+    .registration-body {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    .registration-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .registration-field.is-full {
+        grid-column: auto;
+    }
+
+    .back-home-link {
+        top: 16px;
+        left: 16px;
     }
 }

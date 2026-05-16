@@ -37,7 +37,10 @@
             ['key' => 'complaint-history', 'label' => 'Riwayat Keluhan', 'route' => 'keluhan.riwayat'],
         ],
         'admin' => [
-            ['key' => 'dashboard', 'label' => 'Dashboard', 'route' => 'dashboard.admin'],
+            ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => route('dashboard.admin')],
+            ['key' => 'data-vk', 'label' => 'Data VK', 'href' => route('dashboard.admin').'#data-vk'],
+            ['key' => 'users', 'label' => 'Manajemen User', 'href' => route('dashboard.admin').'#users'],
+            ['key' => 'logs', 'label' => 'Log Aktivitas', 'href' => route('dashboard.admin').'#logs'],
         ],
         default => [],
     };
@@ -55,47 +58,45 @@
     <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}">
     @stack('styles')
 </head>
-<body class="role-shell-body">
+<body class="role-shell-body unified-role-shell">
     <div class="role-app">
         <header class="dashboard-header">
-            <a href="{{ route($dashboardRoute) }}" class="brand-lockup">
-                <span class="brand-mark">RM</span>
-                <span>
-                    <strong>Rekam Medis</strong>
-                    <small>{{ $roleLabel }}</small>
+            <a href="{{ route($dashboardRoute) }}" class="admin-brand">
+                <img src="{{ asset('rekam-medis-logo.svg') }}" alt="Logo Rekam Medis Digital" class="admin-brand-logo">
+                <span class="admin-brand-copy">
+                    <strong>Rekam Medis Digital</strong>
+                    <small>Dashboard {{ $roleLabel }}</small>
                 </span>
             </a>
 
             <div class="header-actions">
                 {{ $headerActions ?? '' }}
-                <a href="{{ route('profile.edit') }}" class="header-profile">
+                <a href="{{ route('profile.edit') }}" class="admin-profile-link" aria-label="Buka profil">
                     @if($user?->profile_photo_url)
-                        <img src="{{ $user->profile_photo_url }}" alt="" class="profile-avatar compact is-image">
+                        <img src="{{ $user->profile_photo_url }}" alt="Foto profil {{ $user->name }}" class="profile-avatar is-image">
                     @else
-                        <span class="profile-avatar compact" aria-hidden="true">{{ strtoupper(substr($user?->name ?? 'U', 0, 1)) }}</span>
+                        <span class="profile-avatar" aria-hidden="true">{{ strtoupper(substr($user?->name ?? 'U', 0, 1)) }}</span>
                     @endif
-                    <span>
+                    <span class="admin-profile-copy">
                         <strong>{{ $user?->name ?? 'Pengguna' }}</strong>
-                        <small>{{ $roleLabel }}</small>
+                        <small>Lihat profil</small>
                     </span>
                 </a>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="btn btn-secondary">Logout</button>
-                </form>
             </div>
         </header>
 
         <div class="dashboard-shell">
             <aside class="sidebar">
-                <div class="profile">
+                <div class="profile-sidebar">
                     @if($user?->profile_photo_url)
                         <img src="{{ $user->profile_photo_url }}" alt="Foto profil {{ $user->name }}" class="profile-avatar is-image">
                     @else
                         <div class="profile-avatar" aria-hidden="true">{{ strtoupper(substr($user?->name ?? 'U', 0, 1)) }}</div>
                     @endif
                     <h4>{{ $user?->name ?? 'Pengguna' }}</h4>
-                    @if($role === 'dokter')
+                    @if($role === 'admin')
+                        <p>Super Admin</p>
+                    @elseif($role === 'dokter')
                         <p>ID Staff: {{ $user?->id_dokter ?? '-' }}</p>
                         <p>{{ $user?->poli ?? 'Poli belum diatur' }}</p>
                     @elseif($role === 'perawat')
@@ -105,16 +106,27 @@
                     @endif
                 </div>
 
-                <nav class="nav-menu" aria-label="Navigasi utama">
-                    @foreach($navigation as $item)
-                        <a href="{{ route($item['route']) }}" class="{{ $active === $item['key'] ? 'active' : '' }}">
-                            {{ $item['label'] }}
-                        </a>
-                    @endforeach
-                    <a href="{{ route('profile.edit') }}" class="{{ $active === 'profile' ? 'active' : '' }}">
-                        Profil
-                    </a>
+                <nav aria-label="Navigasi utama">
+                    <ul class="sidebar-menu">
+                        @foreach($navigation as $item)
+                            <li>
+                                <a href="{{ $item['href'] ?? route($item['route']) }}" class="{{ $active === $item['key'] ? 'active' : '' }}">
+                                    {{ $item['label'] }}
+                                </a>
+                            </li>
+                        @endforeach
+                        <li>
+                            <a href="{{ route('profile.edit') }}" class="{{ $active === 'profile' ? 'active' : '' }}">
+                                Profil
+                            </a>
+                        </li>
+                    </ul>
                 </nav>
+
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
             </aside>
 
             <main class="content">
