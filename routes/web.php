@@ -12,7 +12,6 @@ use App\Http\Controllers\PasienController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RekamMedisController;
 use App\Http\Controllers\AksesController;
-use App\Http\Controllers\DataVKController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\LogActivityController;
 use App\Http\Controllers\KeluhanController;
@@ -257,7 +256,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/api/dashboard/dokter/queue', [DashboardController::class, 'dokterQueue'])->middleware('role:dokter');
     Route::get('/api/dashboard/perawat/patients', [DashboardController::class, 'perawatPatients'])->middleware('role:perawat');
     Route::get('/api/dashboard/admin', [DashboardController::class, 'adminSummary'])->middleware('role:admin');
-    Route::get('/api/dashboard/admin/data-vk', [DashboardController::class, 'adminDataVk'])->middleware('role:admin');
     Route::get('/api/dashboard/admin/users', [DashboardController::class, 'adminUsers'])->middleware('role:admin');
     Route::get('/api/dashboard/admin/logs', [DashboardController::class, 'adminLogs'])->middleware('role:admin');
     Route::get('/api/patient-accounts/search', [PasienController::class, 'searchRegisteredAccounts'])->middleware('role:perawat');
@@ -331,23 +329,12 @@ Route::middleware(['auth', 'verified', 'role:pasien'])->group(function () {
 });
 
 // ============================================
-// ADMIN ROUTES (CRUD Data VK & User Management)
+// ADMIN ROUTES (User Management)
 // ============================================
 Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
     // Registrasi admin tetap internal.
     Route::get('/register/admin', fn() => view('auth.register-admin'))->name('register.admin');
     Route::post('/register/admin', [RegisteredUserController::class, 'storeAdmin']);
-    
-    // Data VK Routes (CRUD)
-    Route::prefix('data-vk')->group(function () {
-        Route::get('/', [DataVKController::class, 'index'])->name('data-vk.index');
-        Route::get('/create', [DataVKController::class, 'create'])->name('data-vk.create');
-        Route::post('/', [DataVKController::class, 'store'])->name('data-vk.store');
-        Route::get('/{id}/edit', [DataVKController::class, 'edit'])->name('data-vk.edit');
-        Route::put('/{id}', [DataVKController::class, 'update'])->name('data-vk.update');
-        Route::delete('/{id}', [DataVKController::class, 'destroy'])->name('data-vk.destroy');
-        Route::get('/{id}', [DataVKController::class, 'show'])->name('data-vk.show');
-    });
     
     Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
     Route::post('/users', [UserController::class, 'store'])->name('users.store');

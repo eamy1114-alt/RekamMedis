@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\LogAktivitas;
 use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -24,7 +25,9 @@ class UserController extends Controller
         $validated['password'] = Hash::make($validated['password']);
         $validated['approved_at'] = now();
 
-        User::create($validated);
+        $user = User::create($validated);
+
+        event(new Registered($user));
 
         $this->log('Menambah user: '.$validated['name'].' ('.$validated['role'].')');
 

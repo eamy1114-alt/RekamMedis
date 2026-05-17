@@ -38,7 +38,6 @@
         ],
         'admin' => [
             ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => route('dashboard.admin'), 'icon' => 'dashboard'],
-            ['key' => 'data-vk', 'label' => 'Data VK', 'href' => route('dashboard.admin').'#data-vk', 'icon' => 'data'],
             ['key' => 'users', 'label' => 'Manajemen User', 'href' => route('dashboard.admin').'#users', 'icon' => 'users'],
             ['key' => 'logs', 'label' => 'Log Aktivitas', 'href' => route('dashboard.admin').'#logs', 'icon' => 'logs'],
         ],

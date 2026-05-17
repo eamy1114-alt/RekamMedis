@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Models\DataVK;
 use App\Models\Pasien;
 use App\Models\RekamMedis;
 use Illuminate\Console\Command;
@@ -19,7 +18,6 @@ class MigrateEncryptionToAES256 extends Command
         $models = [
             Pasien::class,
             RekamMedis::class,
-            DataVK::class,
         ];
 
         $dryRun = (bool) $this->option('dry-run');

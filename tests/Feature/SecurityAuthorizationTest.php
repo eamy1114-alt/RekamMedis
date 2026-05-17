@@ -54,17 +54,17 @@ class SecurityAuthorizationTest extends TestCase
         Notification::assertSentTo($doctor, VerifyEmail::class);
     }
 
-    public function test_security_headers_allow_configured_reverb_websocket_origin(): void
+    public function test_security_headers_allow_configured_pusher_websocket_origin(): void
     {
-        config()->set('broadcasting.default', 'reverb');
-        config()->set('broadcasting.connections.reverb.options.host', 'localhost');
-        config()->set('broadcasting.connections.reverb.options.port', 8080);
-        config()->set('broadcasting.connections.reverb.options.scheme', 'http');
+        config()->set('broadcasting.default', 'pusher');
+        config()->set('broadcasting.connections.pusher.options.ws_host', 'ws-ap1.pusher.com');
+        config()->set('broadcasting.connections.pusher.options.port', 443);
+        config()->set('broadcasting.connections.pusher.options.scheme', 'https');
 
         $response = $this->get('/')->assertOk();
 
         $this->assertStringContainsString(
-            "connect-src 'self' ws://localhost:8080;",
+            "connect-src 'self' wss://ws-ap1.pusher.com:443;",
             $response->headers->get('content-security-policy'),
         );
     }

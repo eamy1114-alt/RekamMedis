@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use App\Models\AksesRekamMedis;
-use App\Models\DataVK;
 use App\Models\LogAktivitas;
 use App\Models\Pasien;
 use App\Models\RekamMedis;
@@ -41,9 +40,6 @@ class AppServiceProvider extends ServiceProvider
 
         User::saved(fn () => RealtimeUpdates::usersChanged());
         User::deleted(fn () => RealtimeUpdates::usersChanged());
-
-        DataVK::saved(fn () => RealtimeUpdates::dataVkChanged());
-        DataVK::deleted(fn () => RealtimeUpdates::dataVkChanged());
 
         LogAktivitas::saved(fn () => RealtimeUpdates::logsChanged());
         LogAktivitas::deleted(fn () => RealtimeUpdates::logsChanged());

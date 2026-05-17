@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pasien;
 use App\Traits\LogsActivity;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -14,14 +15,15 @@ class KeluhanController extends Controller
 
     public function create()
     {
-        return view('keluhan.create');
+        $usia = Carbon::parse(auth()->user()->tanggal_lahir)->age;
+
+        return view('keluhan.create', compact('usia'));
     }
 
     public function store(Request $request)
     {
         $request->validate([
             'nama_lengkap' => 'required|string',
-            'usia' => 'required|integer',
             'jenis_kelamin' => 'required|in:L,P',
             'poli_tujuan' => ['required', Rule::in(config('poli.options'))],
             'no_telp' => 'nullable|string',
@@ -39,6 +41,8 @@ class KeluhanController extends Controller
             'sudah_minum_obat' => 'nullable|string',
             'obat_diminum' => 'nullable|string',
         ]);
+
+        $usia = Carbon::parse($request->user()->tanggal_lahir)->age;
 
         $keluhanLengkap = "KELUHAN UTAMA: ".$request->keluhan."\n";
         $keluhanLengkap .= 'Lama keluhan: '.($request->lama_keluhan ?? '-')."\n";
@@ -65,7 +69,7 @@ class KeluhanController extends Controller
             'user_id' => auth()->id(),
             'nama_lengkap' => $request->nama_lengkap,
             'jenis_kelamin' => $request->jenis_kelamin,
-            'usia' => $request->usia,
+            'usia' => $usia,
             'berat_badan' => null,
             'tinggi_badan' => null,
             'tekanan_darah' => null,

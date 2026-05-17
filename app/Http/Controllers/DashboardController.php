@@ -3,14 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\AksesRekamMedis;
-use App\Models\DataVK;
 use App\Models\LogAktivitas;
 use App\Models\Pasien;
 use App\Models\RekamMedis;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 
 class DashboardController extends Controller
@@ -26,21 +23,14 @@ class DashboardController extends Controller
         $totalPasienUser = User::where('role', 'pasien')->count();
         $totalPasiens = Pasien::count();
         $totalRekamMedis = RekamMedis::count();
-        $totalDataVK = DataVK::count();
         $totalLogs = LogAktivitas::count();
 
-        $recentDataVK = DataVK::latest()->limit(10)->get();
-        $dataVK = DataVK::orderByDesc('tahun')
-            ->orderByDesc('bulan')
-            ->latest('id')
-            ->paginate(10, ['*'], 'vk_page');
         $users = User::orderBy('created_at', 'desc')->paginate(10, ['*'], 'users_page');
         $logs = LogAktivitas::with('user')->orderBy('created_at', 'desc')->paginate(10, ['*'], 'logs_page');
 
         return view('dashboard.admin', compact(
             'totalUsers', 'totalDokter', 'totalPerawat', 'totalPasienUser',
-            'totalPasiens', 'totalRekamMedis', 'totalDataVK', 'totalLogs',
-            'recentDataVK', 'dataVK', 'users', 'logs'
+            'totalPasiens', 'totalRekamMedis', 'totalLogs', 'users', 'logs'
         ));
     }
 
@@ -147,7 +137,6 @@ class DashboardController extends Controller
             'totalPasienUser' => User::where('role', 'pasien')->count(),
             'totalPasiens' => Pasien::count(),
             'totalRekamMedis' => RekamMedis::count(),
-            'totalDataVK' => DataVK::count(),
             'totalLogs' => LogAktivitas::count(),
         ]);
     }
@@ -188,57 +177,6 @@ class DashboardController extends Controller
                 'total' => $logs->total(),
                 'from' => $logs->firstItem(),
                 'to' => $logs->lastItem(),
-            ],
-        ]);
-    }
-
-    public function adminDataVk(Request $request)
-    {
-        $search = Str::lower(trim((string) $request->query('search', '')));
-        $month = $request->query('month');
-        $year = $request->query('year');
-        $page = max((int) $request->query('page', 1), 1);
-
-        $query = DataVK::query()
-            ->when($month, fn ($dataQuery) => $dataQuery->where('bulan', $month))
-            ->when($year, fn ($dataQuery) => $dataQuery->where('tahun', $year))
-            ->orderByDesc('tahun')
-            ->orderByDesc('bulan')
-            ->latest('id');
-
-        if ($search !== '') {
-            $filtered = $query->get()
-                ->filter(fn (DataVK $data) => Str::contains(Str::lower((string) $data->nama_pasien), $search))
-                ->values();
-
-            $dataVK = new LengthAwarePaginator(
-                $filtered->forPage($page, 10)->values(),
-                $filtered->count(),
-                10,
-                $page,
-                ['path' => $request->url(), 'query' => $request->query()]
-            );
-        } else {
-            $dataVK = $query->paginate(10);
-        }
-
-        return response()->json([
-            'data' => $dataVK->getCollection()->map(fn (DataVK $data) => [
-                'id' => $data->id,
-                'tanggal' => $data->tanggal ? Carbon::parse($data->tanggal)->format('d/m/Y') : '-',
-                'nama_pasien' => $data->nama_pasien,
-                'no_rm' => $data->no_rm,
-                'diagnosa' => Str::limit((string) $data->diagnosa, 40),
-                'tindakan' => $data->tindakan,
-                'nama_dokter' => $data->nama_dokter,
-            ])->values(),
-            'pagination' => [
-                'current_page' => $dataVK->currentPage(),
-                'last_page' => $dataVK->lastPage(),
-                'per_page' => $dataVK->perPage(),
-                'total' => $dataVK->total(),
-                'from' => $dataVK->firstItem(),
-                'to' => $dataVK->lastItem(),
             ],
         ]);
     }

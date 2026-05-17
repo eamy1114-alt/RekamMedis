@@ -570,12 +570,6 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#" onclick="showTab('data-vk'); return false;" id="tab-data-vk">
-                            <x-sidebar-icon name="data" />
-                            <span>Data VK</span>
-                        </a>
-                    </li>
-                    <li>
                         <a href="#" onclick="showTab('users'); return false;" id="tab-users">
                             <x-sidebar-icon name="users" />
                             <span>Manajemen User</span>
@@ -695,21 +689,6 @@
                     </div>
                     <div class="stat-card">
                         <div class="stat-card-copy">
-                            <div class="value" data-stat="totalDataVK">{{ $totalDataVK ?? 0 }}</div>
-                            <div class="label">Data VK</div>
-                        </div>
-                        <div class="icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M8 2v4" />
-                                <path d="M16 2v4" />
-                                <rect x="3" y="4" width="18" height="18" rx="2" />
-                                <path d="M3 10h18" />
-                                <path d="m9 16 2 2 4-5" />
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-card-copy">
                             <div class="value" data-stat="totalLogs">{{ $totalLogs ?? 0 }}</div>
                             <div class="label">Log Aktivitas</div>
                         </div>
@@ -723,92 +702,6 @@
                     </div>
                 </div>
 
-                <!-- Data VK Terbaru -->
-                <div class="data-panel" style="margin-top: 20px;">
-                    <h3 style="margin-bottom: 15px;">Data VK Terbaru</h3>
-                    <div style="overflow-x: auto;">
-                        <table class="data-table">
-                            <thead>
-                                <tr><th>Tanggal</th><th>Nama Pasien</th><th>Diagnosa</th><th>Tindakan</th><th>Dokter</th></tr>
-                            </thead>
-                            <tbody>
-                                @forelse($recentDataVK ?? [] as $data)
-                                <tr>
-                                    <td>{{ \Carbon\Carbon::parse($data->tanggal)->format('d/m/Y') }}</td>
-                                    <td>{{ $data->nama_pasien }}</td>
-                                    <td>{{ Str::limit($data->diagnosa, 40) }}</td>
-                                    <td>{{ $data->tindakan }}</td>
-                                    <td>{{ $data->nama_dokter }}</td>
-                                </tr>
-                                @empty
-                                <tr><td colspan="5" style="text-align:center;">Belum ada data VK</td></tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tab Data VK (CRUD) -->
-            <div id="data-vk-tab" class="tab-pane">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                    <h2>Manajemen Data VK</h2>
-                    <button class="btn btn-primary" onclick="openModal('addVKModal')">Tambah Data VK</button>
-                </div>
-
-                <!-- Search & Filter -->
-                <div class="search-bar">
-                    <input type="text" id="searchVK" placeholder="Cari nama pasien...">
-                    <select id="filterBulan">
-                        <option value="">Semua Bulan</option>
-                        @foreach(['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'] as $i => $b)
-                        <option value="{{ $i+1 }}">{{ $b }}</option>
-                        @endforeach
-                    </select>
-                    <select id="filterTahun">
-                        <option value="">Semua Tahun</option>
-                        @for($t=2024; $t<=2026; $t++)
-                        <option value="{{ $t }}">{{ $t }}</option>
-                        @endfor
-                    </select>
-                </div>
-
-                <!-- Table Data VK -->
-                <div class="data-panel" style="overflow-x: auto;">
-                    <table class="data-table" id="vkTable">
-                        <thead>
-                            <tr>
-                                <th>No</th><th>Tanggal</th><th>Nama Pasien</th><th>No. RM</th><th>Diagnosa</th>
-                                <th>Tindakan</th><th>Dokter</th><th>Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="vkTableBody">
-                            @forelse($dataVK ?? [] as $index => $data)
-                            <tr>
-                                <td>{{ ($dataVK->firstItem() ?? 1) + $index }}</td>
-                                <td>{{ \Carbon\Carbon::parse($data->tanggal)->format('d/m/Y') }}</td>
-                                <td>{{ $data->nama_pasien }}</td>
-                                <td>{{ $data->no_rm }}</td>
-                                <td>{{ Str::limit($data->diagnosa, 40) }}</td>
-                                <td>{{ $data->tindakan }}</td>
-                                <td>{{ $data->nama_dokter }}</td>
-                                <td>
-                                    <button class="btn btn-edit" onclick="editVK({{ $data->id }}, this)">Edit</button>
-                                    <button class="btn btn-delete" onclick="deleteVK({{ $data->id }}, this)">Hapus</button>
-                                </td>
-                            </tr>
-                            @empty
-                            <tr>
-                                <td colspan="8" style="text-align:center;">Belum ada data VK</td>
-                            </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-                <div class="ajax-pagination-wrap">
-                    <p class="ajax-pagination-summary" id="vkPaginationSummary"></p>
-                    <div class="pagination ajax-pagination" id="vkPagination"></div>
-                </div>
             </div>
 
             <!-- Tab Manajemen User -->
@@ -1093,245 +986,6 @@
         </div>
     </div>
 
-    <!-- MODAL TAMBAH DATA VK -->
-    <div id="addVKModal" class="modal vk-modal">
-        <div class="modal-content vk-modal-content">
-            <div class="modal-header vk-modal-header">
-                <div class="vk-modal-header-copy">
-                    <h3>Tambah Data VK</h3>
-                    <p>Lengkapi informasi pasien dan tindakan dengan rapi.</p>
-                </div>
-                <button type="button" class="vk-modal-close" onclick="closeModal('addVKModal')" aria-label="Tutup modal">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M18 6 6 18"></path>
-                        <path d="m6 6 12 12"></path>
-                    </svg>
-                </button>
-            </div>
-            <form id="addVKForm" class="vk-modal-form" method="POST" action="{{ url('/data-vk') }}">
-                @csrf
-                <div class="vk-modal-body">
-                    <div class="vk-form-grid">
-                        <div class="form-group vk-field">
-                            <label for="vk_tanggal">Tanggal *</label>
-                            <div class="vk-field-control">
-                                <span class="vk-field-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M8 2v4"></path>
-                                        <path d="M16 2v4"></path>
-                                        <rect x="3" y="5" width="18" height="16" rx="2"></rect>
-                                        <path d="M3 10h18"></path>
-                                    </svg>
-                                </span>
-                                <input id="vk_tanggal" type="date" name="tanggal" required>
-                            </div>
-                        </div>
-
-                        <div class="form-group vk-field">
-                            <label for="vk_nama_pasien">Nama Pasien *</label>
-                            <div class="vk-field-control">
-                                <span class="vk-field-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24">
-                                        <circle cx="12" cy="8" r="4"></circle>
-                                        <path d="M4 21a8 8 0 0 1 16 0"></path>
-                                    </svg>
-                                </span>
-                                <input id="vk_nama_pasien" type="text" name="nama_pasien" required>
-                            </div>
-                        </div>
-
-                        <div class="form-group vk-field">
-                            <label for="vk_no_rm">No. RM</label>
-                            <div class="vk-field-control">
-                                <span class="vk-field-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M9 5h6"></path>
-                                        <path d="M9 3h6a2 2 0 0 1 2 2v1h1a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h1V5a2 2 0 0 1 2-2Z"></path>
-                                        <path d="M9 12h6"></path>
-                                        <path d="M9 16h6"></path>
-                                    </svg>
-                                </span>
-                                <input id="vk_no_rm" type="text" name="no_rm">
-                            </div>
-                        </div>
-
-                        <div class="form-group vk-field">
-                            <label for="vk_status_rawat">Status Rawat & Kelas</label>
-                            <div class="vk-field-control">
-                                <span class="vk-field-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M3 21V5"></path>
-                                        <path d="M3 13h18"></path>
-                                        <path d="M7 13V8h5a4 4 0 0 1 4 4v1"></path>
-                                        <path d="M21 21v-8"></path>
-                                    </svg>
-                                </span>
-                                <input id="vk_status_rawat" type="text" name="status_rawat">
-                            </div>
-                        </div>
-
-                        <div class="form-group vk-field is-full">
-                            <label for="vk_diagnosa">Diagnosa *</label>
-                            <div class="vk-field-control is-textarea">
-                                <span class="vk-field-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M22 12h-4l-3 9-6-18-3 9H2"></path>
-                                    </svg>
-                                </span>
-                                <textarea id="vk_diagnosa" name="diagnosa" rows="3" required></textarea>
-                            </div>
-                        </div>
-
-                        <div class="form-group vk-field">
-                            <label for="vk_tindakan">Tindakan *</label>
-                            <div class="vk-field-control">
-                                <span class="vk-field-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M9 5h6"></path>
-                                        <path d="M9 3h6a2 2 0 0 1 2 2v1h1a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h1V5a2 2 0 0 1 2-2Z"></path>
-                                        <path d="m9 15 2 2 4-5"></path>
-                                    </svg>
-                                </span>
-                                <select id="vk_tindakan" name="tindakan" required>
-                                    <option value="">Pilih Tindakan</option>
-                                    <option value="SPONTAN">Persalinan Spontan</option>
-                                    <option value="KURET">Kuretase</option>
-                                    <option value="SEKSIO SESAREA">Seksio Sesarea</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="form-group vk-field">
-                            <label for="vk_nama_dokter">Nama Dokter</label>
-                            <div class="vk-field-control">
-                                <span class="vk-field-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M19 14v2a4 4 0 0 1-4 4h-1"></path>
-                                        <path d="M5 3v7a7 7 0 0 0 14 0V3"></path>
-                                        <path d="M8 3v4"></path>
-                                        <path d="M16 3v4"></path>
-                                        <circle cx="13" cy="20" r="2"></circle>
-                                    </svg>
-                                </span>
-                                <input id="vk_nama_dokter" type="text" name="nama_dokter">
-                            </div>
-                        </div>
-
-                        <div class="form-group vk-field">
-                            <label for="vk_dokter_anestesi">Dokter Anestesi</label>
-                            <div class="vk-field-control">
-                                <span class="vk-field-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="m18 2 4 4"></path>
-                                        <path d="m17 7 3-3"></path>
-                                        <path d="M19 9 8 20l-4 1 1-4L16 6"></path>
-                                        <path d="m10 14 2 2"></path>
-                                    </svg>
-                                </span>
-                                <input id="vk_dokter_anestesi" type="text" name="dokter_anestesi">
-                            </div>
-                        </div>
-
-                        <div class="form-group vk-field">
-                            <label for="vk_asisten_tindakan">Asisten Tindakan</label>
-                            <div class="vk-field-control">
-                                <span class="vk-field-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                                        <circle cx="9" cy="7" r="4"></circle>
-                                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
-                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                                    </svg>
-                                </span>
-                                <input id="vk_asisten_tindakan" type="text" name="asisten_tindakan">
-                            </div>
-                        </div>
-
-                        <div class="form-group vk-field">
-                            <label for="vk_penolong_persalinan">Penolong Persalinan</label>
-                            <div class="vk-field-control">
-                                <span class="vk-field-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                                        <circle cx="9" cy="7" r="4"></circle>
-                                        <path d="m17 11 2 2 4-4"></path>
-                                    </svg>
-                                </span>
-                                <input id="vk_penolong_persalinan" type="text" name="penolong_persalinan">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="vk-modal-actions">
-                    <button type="button" class="btn btn-delete" onclick="closeModal('addVKModal')">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- MODAL EDIT DATA VK -->
-    <div id="editVKModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Edit Data VK</h3>
-                <span class="close-modal" onclick="closeModal('editVKModal')">&times;</span>
-            </div>
-            <form id="editVKForm" method="POST">
-                @csrf
-                @method('PUT')
-                <div class="form-group">
-                    <label>Tanggal *</label>
-                    <input type="date" name="tanggal" id="edit_tanggal" required>
-                </div>
-                <div class="form-group">
-                    <label>Nama Pasien *</label>
-                    <input type="text" name="nama_pasien" id="edit_nama_pasien" required>
-                </div>
-                <div class="form-group">
-                    <label>No. RM</label>
-                    <input type="text" name="no_rm" id="edit_no_rm">
-                </div>
-                <div class="form-group">
-                    <label>Status Rawat & Kelas</label>
-                    <input type="text" name="status_rawat" id="edit_status_rawat">
-                </div>
-                <div class="form-group">
-                    <label>Diagnosa *</label>
-                    <textarea name="diagnosa" id="edit_diagnosa" rows="3" required></textarea>
-                </div>
-                <div class="form-group">
-                    <label>Tindakan *</label>
-                    <select name="tindakan" id="edit_tindakan" required>
-                        <option value="SPONTAN">Persalinan Spontan</option>
-                        <option value="KURET">Kuretase</option>
-                        <option value="SEKSIO SESAREA">Seksio Sesarea</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Nama Dokter</label>
-                    <input type="text" name="nama_dokter" id="edit_nama_dokter">
-                </div>
-                <div class="form-group">
-                    <label>Dokter Anestesi</label>
-                    <input type="text" name="dokter_anestesi" id="edit_dokter_anestesi">
-                </div>
-                <div class="form-group">
-                    <label>Asisten Tindakan</label>
-                    <input type="text" name="asisten_tindakan" id="edit_asisten_tindakan">
-                </div>
-                <div class="form-group">
-                    <label>Penolong Persalinan</label>
-                    <input type="text" name="penolong_persalinan" id="edit_penolong_persalinan">
-                </div>
-                <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                    <button type="button" class="btn btn-delete" onclick="closeModal('editVKModal')">Batal</button>
-                    <button type="submit" class="btn btn-primary">Update</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <script>
         // Tab Navigation
         function showTab(tabName, updateHash = true) {
@@ -1349,7 +1003,7 @@
             }
         }
 
-        const validAdminTabs = ['dashboard', 'data-vk', 'users', 'logs'];
+        const validAdminTabs = ['dashboard', 'users', 'logs'];
         const initialAdminTab = window.location.hash.replace('#', '');
 
         if (validAdminTabs.includes(initialAdminTab) && initialAdminTab !== 'dashboard') {
@@ -1409,55 +1063,6 @@
             openModal('addUserModal');
         @endif
         
-        // Edit VK
-        function editVK(id, button) {
-            const request = () => fetch(`/data-vk/${id}/edit`, {
-                headers: { 'Accept': 'application/json' }
-            })
-                .then(response => response.json())
-                .then(data => {
-                    document.getElementById('edit_tanggal').value = data.tanggal;
-                    document.getElementById('edit_nama_pasien').value = data.nama_pasien;
-                    document.getElementById('edit_no_rm').value = data.no_rm;
-                    document.getElementById('edit_status_rawat').value = data.status_rawat;
-                    document.getElementById('edit_diagnosa').value = data.diagnosa;
-                    document.getElementById('edit_tindakan').value = data.tindakan;
-                    document.getElementById('edit_nama_dokter').value = data.nama_dokter;
-                    document.getElementById('edit_dokter_anestesi').value = data.dokter_anestesi;
-                    document.getElementById('edit_asisten_tindakan').value = data.asisten_tindakan;
-                    document.getElementById('edit_penolong_persalinan').value = data.penolong_persalinan;
-                    
-                    document.getElementById('editVKForm').action = `/data-vk/${id}`;
-                    openModal('editVKModal');
-                });
-
-            const pendingRequest = window.AppLoading
-                ? window.AppLoading.run(button, request, {
-                    label: 'Memuat...',
-                    message: 'Memuat data VK...',
-                })
-                : request();
-
-            return pendingRequest.catch(() => alert('Gagal memuat data VK.'));
-        }
-        
-        // Delete VK
-        function deleteVK(id, button) {
-            if (confirm('Yakin ingin menghapus data ini?')) {
-                const form = document.createElement('form');
-                form.method = 'POST';
-                form.action = `/data-vk/${id}`;
-                form.innerHTML = `
-                    @csrf
-                    @method('DELETE')
-                `;
-                document.body.appendChild(form);
-                window.AppLoading?.lockButton(button, 'Menghapus...');
-                window.AppLoading?.show('Menghapus data VK...');
-                form.submit();
-            }
-        }
-        
         // Delete User
         function deleteUser(id, button) {
             if (confirm('Yakin ingin menghapus user ini?')) {
@@ -1476,14 +1081,6 @@
         }
         
         @php
-            $initialVkPagination = [
-                'current_page' => $dataVK->currentPage(),
-                'last_page' => $dataVK->lastPage(),
-                'per_page' => $dataVK->perPage(),
-                'total' => $dataVK->total(),
-                'from' => $dataVK->firstItem(),
-                'to' => $dataVK->lastItem(),
-            ];
             $initialUserPagination = [
                 'current_page' => $users->currentPage(),
                 'last_page' => $users->lastPage(),
@@ -1501,13 +1098,10 @@
                 'to' => $logs->lastItem(),
             ];
         @endphp
-        const initialVkPagination = @json($initialVkPagination);
         const initialUserPagination = @json($initialUserPagination);
         const initialLogPagination = @json($initialLogPagination);
-        let currentVkPage = initialVkPagination.current_page || 1;
         let currentUserPage = initialUserPagination.current_page || 1;
         let currentLogPage = initialLogPagination.current_page || 1;
-        let vkSearchTimer;
         let userSearchTimer;
         let logSearchTimer;
 
@@ -1518,31 +1112,6 @@
                 .replaceAll('>', '&gt;')
                 .replaceAll('"', '&quot;')
                 .replaceAll("'", '&#039;');
-        }
-
-        function renderVkRows(records, pagination) {
-            const tableBody = document.getElementById('vkTableBody');
-
-            if (!records.length) {
-                tableBody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Belum ada data VK</td></tr>';
-                return;
-            }
-
-            tableBody.innerHTML = records.map((record, index) => `
-                <tr>
-                    <td>${(pagination.from ?? 1) + index}</td>
-                    <td>${escapeHtml(record.tanggal)}</td>
-                    <td>${escapeHtml(record.nama_pasien)}</td>
-                    <td>${escapeHtml(record.no_rm ?? '-')}</td>
-                    <td>${escapeHtml(record.diagnosa)}</td>
-                    <td>${escapeHtml(record.tindakan)}</td>
-                    <td>${escapeHtml(record.nama_dokter ?? '-')}</td>
-                    <td>
-                        <button class="btn btn-edit" onclick="editVK(${record.id}, this)">Edit</button>
-                        <button class="btn btn-delete" onclick="deleteVK(${record.id}, this)">Hapus</button>
-                    </td>
-                </tr>
-            `).join('');
         }
 
         function renderUserRows(records, pagination) {
@@ -1643,42 +1212,6 @@
             paginationContainer.innerHTML = buttons.join('');
         }
 
-        async function fetchVk(page = 1) {
-            const params = new URLSearchParams({ page });
-            const search = document.getElementById('searchVK').value.trim();
-            const month = document.getElementById('filterBulan').value;
-            const year = document.getElementById('filterTahun').value;
-
-            if (search) {
-                params.set('search', search);
-            }
-
-            if (month) {
-                params.set('month', month);
-            }
-
-            if (year) {
-                params.set('year', year);
-            }
-
-            try {
-                const response = await fetch(`/api/dashboard/admin/data-vk?${params.toString()}`, {
-                    headers: { Accept: 'application/json' },
-                });
-
-                if (!response.ok) {
-                    throw new Error('Gagal memuat data VK.');
-                }
-
-                const payload = await response.json();
-                currentVkPage = payload.pagination.current_page;
-                renderVkRows(payload.data, payload.pagination);
-                renderAjaxPagination('vkPaginationSummary', 'vkPagination', payload.pagination, 'data VK');
-            } catch (error) {
-                console.error(error);
-            }
-        }
-
         async function fetchUsers(page = 1) {
             const params = new URLSearchParams({ page });
             const search = document.getElementById('searchUser').value.trim();
@@ -1741,16 +1274,6 @@
             }
         }
 
-        document.getElementById('vkPagination').addEventListener('click', function (event) {
-            const button = event.target.closest('[data-page]');
-
-            if (!button || button.disabled) {
-                return;
-            }
-
-            fetchVk(Number(button.dataset.page));
-        });
-
         document.getElementById('userPagination').addEventListener('click', function (event) {
             const button = event.target.closest('[data-page]');
 
@@ -1776,19 +1299,6 @@
             logSearchTimer = setTimeout(() => fetchLogs(1), 250);
         });
 
-        document.getElementById('searchVK').addEventListener('input', function () {
-            clearTimeout(vkSearchTimer);
-            vkSearchTimer = setTimeout(() => fetchVk(1), 250);
-        });
-
-        document.getElementById('filterBulan').addEventListener('change', function () {
-            fetchVk(1);
-        });
-
-        document.getElementById('filterTahun').addEventListener('change', function () {
-            fetchVk(1);
-        });
-
         document.getElementById('searchUser').addEventListener('input', function () {
             clearTimeout(userSearchTimer);
             userSearchTimer = setTimeout(() => fetchUsers(1), 250);
@@ -1802,7 +1312,6 @@
             fetchLogs(1);
         });
 
-        renderAjaxPagination('vkPaginationSummary', 'vkPagination', initialVkPagination, 'data VK');
         renderAjaxPagination('userPaginationSummary', 'userPagination', initialUserPagination, 'user');
         renderAjaxPagination('logPaginationSummary', 'logPagination', initialLogPagination, 'log');
         
@@ -1829,7 +1338,6 @@
             const scopes = event.detail?.scopes || [];
 
             if (scopes.includes('admin-summary')) refreshAdminSummary();
-            if (scopes.includes('admin-vk')) fetchVk(currentVkPage);
             if (scopes.includes('admin-users')) fetchUsers(currentUserPage);
             if (scopes.includes('admin-logs')) fetchLogs(currentLogPage);
         });

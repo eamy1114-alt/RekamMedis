@@ -16,13 +16,13 @@ class SecurityHeaders
         $isInlineMedicalAttachment = $request->routeIs('rekam-medis.file.view');
         $frameAncestors = $isInlineMedicalAttachment ? "'self'" : "'none'";
         $connectSources = ["'self'"];
-        $reverbHost = config('broadcasting.connections.reverb.options.host');
-        $reverbPort = config('broadcasting.connections.reverb.options.port');
-        $reverbScheme = config('broadcasting.connections.reverb.options.scheme');
+        $pusherHost = config('broadcasting.connections.pusher.options.ws_host');
+        $pusherPort = config('broadcasting.connections.pusher.options.port');
+        $pusherScheme = config('broadcasting.connections.pusher.options.scheme');
 
-        if (config('broadcasting.default') === 'reverb' && filled($reverbHost)) {
-            $webSocketScheme = $reverbScheme === 'https' ? 'wss' : 'ws';
-            $connectSources[] = $webSocketScheme.'://'.$reverbHost.($reverbPort ? ':'.$reverbPort : '');
+        if (config('broadcasting.default') === 'pusher' && filled($pusherHost)) {
+            $webSocketScheme = $pusherScheme === 'https' ? 'wss' : 'ws';
+            $connectSources[] = $webSocketScheme.'://'.$pusherHost.($pusherPort ? ':'.$pusherPort : '');
         }
 
         $response->headers->remove('X-Powered-By');

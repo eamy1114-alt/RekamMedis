@@ -49,11 +49,6 @@ class RealtimeUpdates
         self::send(['admin-summary', 'admin-users'], ['admin']);
     }
 
-    public static function dataVkChanged(): void
-    {
-        self::send(['admin-summary', 'admin-vk'], ['admin']);
-    }
-
     public static function logsChanged(): void
     {
         self::send(['admin-summary', 'admin-logs'], ['admin']);
