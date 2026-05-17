@@ -4,7 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="current-user-id" content="{{ auth()->id() }}">
+    <meta name="current-user-role" content="{{ auth()->user()->role }}">
     <title>Dashboard Admin - Rekam Medis Digital</title>
+    @vite('resources/js/app.js')
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -790,8 +793,8 @@
                                 <td>{{ $data->tindakan }}</td>
                                 <td>{{ $data->nama_dokter }}</td>
                                 <td>
-                                    <button class="btn btn-edit" onclick="editVK({{ $data->id }})">Edit</button>
-                                    <button class="btn btn-delete" onclick="deleteVK({{ $data->id }})">Hapus</button>
+                                    <button class="btn btn-edit" onclick="editVK({{ $data->id }}, this)">Edit</button>
+                                    <button class="btn btn-delete" onclick="deleteVK({{ $data->id }}, this)">Hapus</button>
                                 </td>
                             </tr>
                             @empty
@@ -844,7 +847,7 @@
                                 <td>{{ $user->hasVerifiedEmail() ? 'Terverifikasi' : 'Belum verifikasi' }}</td>
                                 <td>
                                     <a class="btn btn-edit" href="{{ route('users.edit', $user) }}">Edit</a>
-                                    <button class="btn btn-delete" onclick="deleteUser({{ $user->id }})">Hapus</button>
+                                    <button class="btn btn-delete" onclick="deleteUser({{ $user->id }}, this)">Hapus</button>
                                 </td>
                             </tr>
                             @empty
@@ -1407,8 +1410,8 @@
         @endif
         
         // Edit VK
-        function editVK(id) {
-            fetch(`/data-vk/${id}/edit`, {
+        function editVK(id, button) {
+            const request = () => fetch(`/data-vk/${id}/edit`, {
                 headers: { 'Accept': 'application/json' }
             })
                 .then(response => response.json())
@@ -1427,10 +1430,19 @@
                     document.getElementById('editVKForm').action = `/data-vk/${id}`;
                     openModal('editVKModal');
                 });
+
+            const pendingRequest = window.AppLoading
+                ? window.AppLoading.run(button, request, {
+                    label: 'Memuat...',
+                    message: 'Memuat data VK...',
+                })
+                : request();
+
+            return pendingRequest.catch(() => alert('Gagal memuat data VK.'));
         }
         
         // Delete VK
-        function deleteVK(id) {
+        function deleteVK(id, button) {
             if (confirm('Yakin ingin menghapus data ini?')) {
                 const form = document.createElement('form');
                 form.method = 'POST';
@@ -1440,12 +1452,14 @@
                     @method('DELETE')
                 `;
                 document.body.appendChild(form);
+                window.AppLoading?.lockButton(button, 'Menghapus...');
+                window.AppLoading?.show('Menghapus data VK...');
                 form.submit();
             }
         }
         
         // Delete User
-        function deleteUser(id) {
+        function deleteUser(id, button) {
             if (confirm('Yakin ingin menghapus user ini?')) {
                 const form = document.createElement('form');
                 form.method = 'POST';
@@ -1455,6 +1469,8 @@
                     @method('DELETE')
                 `;
                 document.body.appendChild(form);
+                window.AppLoading?.lockButton(button, 'Menghapus...');
+                window.AppLoading?.show('Menghapus user...');
                 form.submit();
             }
         }
@@ -1488,6 +1504,9 @@
         const initialVkPagination = @json($initialVkPagination);
         const initialUserPagination = @json($initialUserPagination);
         const initialLogPagination = @json($initialLogPagination);
+        let currentVkPage = initialVkPagination.current_page || 1;
+        let currentUserPage = initialUserPagination.current_page || 1;
+        let currentLogPage = initialLogPagination.current_page || 1;
         let vkSearchTimer;
         let userSearchTimer;
         let logSearchTimer;
@@ -1519,8 +1538,8 @@
                     <td>${escapeHtml(record.tindakan)}</td>
                     <td>${escapeHtml(record.nama_dokter ?? '-')}</td>
                     <td>
-                        <button class="btn btn-edit" onclick="editVK(${record.id})">Edit</button>
-                        <button class="btn btn-delete" onclick="deleteVK(${record.id})">Hapus</button>
+                        <button class="btn btn-edit" onclick="editVK(${record.id}, this)">Edit</button>
+                        <button class="btn btn-delete" onclick="deleteVK(${record.id}, this)">Hapus</button>
                     </td>
                 </tr>
             `).join('');
@@ -1546,7 +1565,7 @@
                     <td>${user.email_verified ? 'Terverifikasi' : 'Belum verifikasi'}</td>
                     <td>
                         <a class="btn btn-edit" href="{{ url('/users') }}/${user.id}/edit">Edit</a>
-                        <button class="btn btn-delete" onclick="deleteUser(${user.id})">Hapus</button>
+                        <button class="btn btn-delete" onclick="deleteUser(${user.id}, this)">Hapus</button>
                     </td>
                 </tr>
             `).join('');
@@ -1652,6 +1671,7 @@
                 }
 
                 const payload = await response.json();
+                currentVkPage = payload.pagination.current_page;
                 renderVkRows(payload.data, payload.pagination);
                 renderAjaxPagination('vkPaginationSummary', 'vkPagination', payload.pagination, 'data VK');
             } catch (error) {
@@ -1682,6 +1702,7 @@
                 }
 
                 const payload = await response.json();
+                currentUserPage = payload.pagination.current_page;
                 renderUserRows(payload.data, payload.pagination);
                 renderAjaxPagination('userPaginationSummary', 'userPagination', payload.pagination, 'user');
             } catch (error) {
@@ -1712,6 +1733,7 @@
                 }
 
                 const payload = await response.json();
+                currentLogPage = payload.pagination.current_page;
                 renderLogRows(payload.data, payload.pagination);
                 renderAjaxPagination('logPaginationSummary', 'logPagination', payload.pagination, 'log');
             } catch (error) {
@@ -1803,8 +1825,16 @@
                 .catch(error => console.error('Gagal memuat ringkasan admin:', error));
         }
 
-        setInterval(refreshAdminSummary, 10000);
+        window.addEventListener('realtime:data-changed', event => {
+            const scopes = event.detail?.scopes || [];
+
+            if (scopes.includes('admin-summary')) refreshAdminSummary();
+            if (scopes.includes('admin-vk')) fetchVk(currentVkPage);
+            if (scopes.includes('admin-users')) fetchUsers(currentUserPage);
+            if (scopes.includes('admin-logs')) fetchLogs(currentLogPage);
+        });
     </script>
+    <script src="{{ asset('js/global-loading.js') }}"></script>
 </body>
 </html>
 

@@ -78,7 +78,7 @@
 
         <div class="link" style="margin-top: 20px;">
             <a href="{{ url('/logout') }}" 
-               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+               onclick="event.preventDefault(); document.getElementById('logout-form').requestSubmit();">
                 â† Logout
             </a>
             <form id="logout-form" method="POST" action="{{ url('/logout') }}" style="display: none;">
@@ -86,6 +86,7 @@
             </form>
         </div>
     </div>
+    <script src="{{ asset('js/global-loading.js') }}"></script>
 </body>
 </html>
 

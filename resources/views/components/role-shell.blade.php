@@ -52,10 +52,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="current-user-id" content="{{ $user?->id }}">
+    <meta name="current-user-role" content="{{ $role }}">
     <title>{{ $title }} - Rekam Medis Digital</title>
     <link rel="stylesheet" href="{{ asset('css/dashboard-system.css') }}">
     <link rel="stylesheet" href="{{ asset('css/app-theme.css') }}">
     <link rel="stylesheet" href="{{ asset('css/role-shell.css') }}">
+    @vite('resources/js/app.js')
     @stack('styles')
 </head>
 <body class="role-shell-body unified-role-shell">
@@ -151,6 +154,7 @@
     </div>
 
     @stack('scripts')
+    <script src="{{ asset('js/global-loading.js') }}"></script>
     <script src="{{ asset('js/password-toggle.js') }}"></script>
 </body>
 </html>

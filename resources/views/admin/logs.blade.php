@@ -414,6 +414,7 @@
             }
         }
     </script>
+    <script src="{{ asset('js/global-loading.js') }}"></script>
 </body>
 </html>
 

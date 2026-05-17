@@ -216,4 +216,24 @@ class UserDashboardPaginationTest extends TestCase
             ->assertJsonPath('pagination.per_page', 5)
             ->assertJsonPath('pagination.total', 7);
     }
+
+    public function test_new_patient_can_open_empty_medical_records_page_before_creating_a_complaint(): void
+    {
+        $patientUser = User::factory()->create([
+            'role' => 'pasien',
+        ]);
+
+        $this->actingAs($patientUser)
+            ->get('/rekam-medis-saya')
+            ->assertOk()
+            ->assertViewHas('rekamMedis', fn ($records) => $records->perPage() === 5 && $records->total() === 0)
+            ->assertViewHas('latestRecord', fn ($record) => $record === null)
+            ->assertSee('Belum ada rekam medis untuk Anda.');
+
+        $this->actingAs($patientUser)
+            ->getJson('/rekam-medis-saya')
+            ->assertOk()
+            ->assertJsonCount(0, 'data')
+            ->assertJsonPath('pagination.total', 0);
+    }
 }

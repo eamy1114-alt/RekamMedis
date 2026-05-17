@@ -764,8 +764,14 @@
             renderAjaxPagination('complaintPaginationSummary', 'complaintPagination', initialComplaintPagination, 'keluhan');
             loadAksesRequests();
             refreshPasienSummary();
-            setInterval(loadAksesRequests, 10000);
-            setInterval(refreshPasienSummary, 10000);
+
+            window.addEventListener('realtime:data-changed', event => {
+                if (!event.detail?.scopes?.includes('patient-dashboard')) return;
+                loadAksesRequests();
+                refreshPasienSummary();
+                fetchPatientRecords(currentRecordPage).catch(error => console.error(error));
+                fetchPatientComplaints(currentComplaintPage).catch(error => console.error(error));
+            });
         </script>
     @endpush
 </x-role-shell>

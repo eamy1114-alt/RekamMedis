@@ -1,6 +1,7 @@
 @php
     $defaultProfileSection = match (true) {
         $errors->updatePassword->any() => 'password',
+        session('status') === 'password-updated' => 'password',
         $errors->userDeletion->any() => 'delete',
         $errors->has('code') => 'verification',
         session('status') === 'email-change-code-sent' && $pendingEmailChange => 'verification',
@@ -124,6 +125,56 @@
             .profile-status-item strong {
                 overflow-wrap: anywhere;
             }
+            .profile-password-form {
+                display: grid;
+                gap: 18px;
+            }
+            .profile-password-current {
+                display: grid;
+                gap: 14px;
+                padding: 18px;
+                border: 1px solid #d9e3df;
+                border-radius: 8px;
+                background: #f8fbfa;
+            }
+            .profile-password-current-copy {
+                display: grid;
+                gap: 3px;
+            }
+            .profile-password-current-copy span {
+                color: #60716e;
+                font-size: 0.78rem;
+                font-weight: 700;
+                text-transform: uppercase;
+            }
+            .profile-password-current-copy strong {
+                color: #17312f;
+                font-size: 1rem;
+            }
+            .profile-password-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 16px;
+            }
+            .profile-password-match {
+                display: block;
+                margin-top: 6px;
+                color: #be123c;
+                font-size: 0.82rem;
+                font-weight: 600;
+            }
+            .profile-password-match[hidden] {
+                display: none;
+            }
+            .profile-password-form input[aria-invalid="true"] {
+                border-color: #e11d48 !important;
+                box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12) !important;
+            }
+            .profile-password-hint {
+                margin: 0;
+                color: #60716e;
+                font-size: 0.88rem;
+            }
             .profile-danger-panel {
                 border-color: #fecdd3;
             }
@@ -141,7 +192,8 @@
             }
             @media (max-width: 720px) {
                 .profile-settings-nav,
-                .profile-status-grid {
+                .profile-status-grid,
+                .profile-password-grid {
                     grid-template-columns: 1fr;
                 }
                 .profile-photo-editor {
@@ -420,10 +472,19 @@
                     <p>Gunakan password baru yang kuat dan tidak mudah ditebak.</p>
                 </div>
 
-                <form method="POST" action="{{ route('password.update') }}" class="form-grid">
+                @if(session('status') === 'password-updated')
+                    <div class="alert alert-success">Password berhasil diperbarui.</div>
+                @endif
+
+                <form method="POST" action="{{ route('password.update') }}" class="profile-password-form" data-password-form>
                     @csrf
                     @method('put')
-                    <div class="form-grid two">
+
+                    <div class="profile-password-current">
+                        <div class="profile-password-current-copy">
+                            <span>Langkah 1</span>
+                            <strong>Verifikasi password saat ini</strong>
+                        </div>
                         <div class="form-group">
                             <label for="current_password">Password Saat Ini</label>
                             <div class="field-control">
@@ -433,12 +494,19 @@
                                         <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
                                     </svg>
                                 </span>
-                                <input id="current_password" name="current_password" type="password">
+                                <input id="current_password" name="current_password" type="password" autocomplete="current-password" required>
                             </div>
                             @foreach($errors->updatePassword->get('current_password') as $message)
                                 <small class="field-error">{{ $message }}</small>
                             @endforeach
                         </div>
+                    </div>
+
+                    <div>
+                        <p class="profile-password-hint">Masukkan password baru, lalu ulangi kembali untuk memastikan keduanya sama.</p>
+                    </div>
+
+                    <div class="profile-password-grid">
                         <div class="form-group">
                             <label for="password">Password Baru</label>
                             <div class="field-control">
@@ -448,7 +516,7 @@
                                         <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
                                     </svg>
                                 </span>
-                                <input id="password" name="password" type="password">
+                                <input id="password" name="password" type="password" autocomplete="new-password" required data-new-password>
                             </div>
                             @foreach($errors->updatePassword->get('password') as $message)
                                 <small class="field-error">{{ $message }}</small>
@@ -463,12 +531,13 @@
                                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path>
                                     </svg>
                                 </span>
-                                <input id="password_confirmation" name="password_confirmation" type="password">
+                                <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required data-password-confirmation>
                             </div>
+                            <small class="profile-password-match" data-password-match-message hidden>Password baru dan konfirmasi password berbeda.</small>
                         </div>
                     </div>
                     <div class="inline-actions">
-                        <button type="submit" class="btn btn-primary">Simpan Password</button>
+                        <button type="submit" class="btn btn-primary" data-password-submit>Simpan Password</button>
                     </div>
                 </form>
             </section>
@@ -578,6 +647,36 @@
 
                     if (validSections.includes(section)) {
                         activateSection(section, false);
+                    }
+                });
+
+                const passwordForm = shell.querySelector('[data-password-form]');
+                const newPasswordInput = passwordForm?.querySelector('[data-new-password]');
+                const confirmationInput = passwordForm?.querySelector('[data-password-confirmation]');
+                const mismatchMessage = passwordForm?.querySelector('[data-password-match-message]');
+                let hasPasswordMismatch = false;
+
+                function syncPasswordConfirmationState() {
+                    if (!newPasswordInput || !confirmationInput || !mismatchMessage) {
+                        return;
+                    }
+
+                    const hasBothValues = newPasswordInput.value !== '' && confirmationInput.value !== '';
+                    hasPasswordMismatch = hasBothValues && newPasswordInput.value !== confirmationInput.value;
+
+                    confirmationInput.setCustomValidity(hasPasswordMismatch ? 'Password baru dan konfirmasi password harus sama.' : '');
+                    confirmationInput.setAttribute('aria-invalid', hasPasswordMismatch ? 'true' : 'false');
+                    mismatchMessage.hidden = !hasPasswordMismatch;
+                }
+
+                newPasswordInput?.addEventListener('input', syncPasswordConfirmationState);
+                confirmationInput?.addEventListener('input', syncPasswordConfirmationState);
+                passwordForm?.addEventListener('submit', event => {
+                    syncPasswordConfirmationState();
+
+                    if (hasPasswordMismatch && confirmationInput) {
+                        event.preventDefault();
+                        confirmationInput.reportValidity();
                     }
                 });
             })();

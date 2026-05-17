@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -52,5 +52,20 @@ class SecurityAuthorizationTest extends TestCase
 
         $this->assertNotNull($doctor->approved_at);
         Notification::assertSentTo($doctor, VerifyEmail::class);
+    }
+
+    public function test_security_headers_allow_configured_reverb_websocket_origin(): void
+    {
+        config()->set('broadcasting.default', 'reverb');
+        config()->set('broadcasting.connections.reverb.options.host', 'localhost');
+        config()->set('broadcasting.connections.reverb.options.port', 8080);
+        config()->set('broadcasting.connections.reverb.options.scheme', 'http');
+
+        $response = $this->get('/')->assertOk();
+
+        $this->assertStringContainsString(
+            "connect-src 'self' ws://localhost:8080;",
+            $response->headers->get('content-security-policy'),
+        );
     }
 }

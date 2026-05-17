@@ -124,6 +124,7 @@
         </section>
     </main>
 
+    <script src="{{ asset('js/global-loading.js') }}"></script>
     <script src="{{ asset('js/password-toggle.js') }}"></script>
 </body>
 </html>

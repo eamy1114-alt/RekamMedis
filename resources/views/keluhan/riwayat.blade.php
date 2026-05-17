@@ -426,6 +426,11 @@
             });
 
             renderAjaxPagination(initialHistoryPagination);
+
+            window.addEventListener('realtime:data-changed', event => {
+                if (!event.detail?.scopes?.includes('complaint-history')) return;
+                fetchComplaintHistory(currentHistoryPage, currentHistoryFilter).catch(error => console.error(error));
+            });
         </script>
     @endpush
 </x-role-shell>

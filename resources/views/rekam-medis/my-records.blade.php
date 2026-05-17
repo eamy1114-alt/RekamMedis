@@ -14,7 +14,7 @@
         <section class="metric-grid records-summary-metrics" aria-label="Ringkasan rekam medis">
             <article class="stat-card">
                 <div class="stat-card-copy">
-                    <strong class="stat-number">{{ $rekamMedis->total() }}</strong>
+                    <strong class="stat-number" id="myRecordsTotalMetric">{{ $rekamMedis->total() }}</strong>
                     <span class="stat-label">Total Kunjungan</span>
                 </div>
                 <span class="icon" aria-hidden="true">
@@ -28,7 +28,7 @@
             </article>
             <article class="stat-card">
                 <div class="stat-card-copy">
-                    <strong class="stat-number">{{ $latestRecord?->tanggal_pemeriksaan?->format('d/m/Y') ?? '-' }}</strong>
+                    <strong class="stat-number" id="myRecordsLatestDateMetric">{{ $latestRecord?->tanggal_pemeriksaan?->format('d/m/Y') ?? '-' }}</strong>
                     <span class="stat-label">Kunjungan Terbaru</span>
                 </div>
                 <span class="icon" aria-hidden="true">
@@ -42,7 +42,7 @@
             </article>
             <article class="stat-card">
                 <div class="stat-card-copy">
-                    <strong class="stat-number">{{ $latestRecord?->dokter?->name ?? '-' }}</strong>
+                    <strong class="stat-number" id="myRecordsLatestDoctorMetric">{{ $latestRecord?->dokter?->name ?? '-' }}</strong>
                     <span class="stat-label">Dokter Terakhir</span>
                 </div>
                 <span class="icon" aria-hidden="true">
@@ -82,15 +82,15 @@
                 <div class="summary-list">
                     <div>
                         <span class="muted">Total kunjungan</span>
-                        <strong>{{ $rekamMedis->total() }}</strong>
+                        <strong id="myRecordsTotalSummary">{{ $rekamMedis->total() }}</strong>
                     </div>
                     <div>
                         <span class="muted">Kunjungan terbaru</span>
-                        <strong>{{ $latestRecord?->tanggal_pemeriksaan?->format('d/m/Y') ?? '-' }}</strong>
+                        <strong id="myRecordsLatestDateSummary">{{ $latestRecord?->tanggal_pemeriksaan?->format('d/m/Y') ?? '-' }}</strong>
                     </div>
                     <div>
                         <span class="muted">Rumah sakit terakhir</span>
-                        <strong>{{ $latestRecord?->rumah_sakit ?? '-' }}</strong>
+                        <strong id="myRecordsLatestHospitalSummary">{{ $latestRecord?->rumah_sakit ?? '-' }}</strong>
                     </div>
                     <div>
                         <span class="muted">Langkah cepat</span>
@@ -158,6 +158,15 @@
                     : '<p class="muted">Belum ada rekam medis untuk Anda.</p>';
             }
 
+            function updateMyRecordsSummary(summary = {}) {
+                document.getElementById('myRecordsTotalMetric').textContent = summary.total ?? 0;
+                document.getElementById('myRecordsLatestDateMetric').textContent = summary.latest_date ?? '-';
+                document.getElementById('myRecordsLatestDoctorMetric').textContent = summary.latest_doctor ?? '-';
+                document.getElementById('myRecordsTotalSummary').textContent = summary.total ?? 0;
+                document.getElementById('myRecordsLatestDateSummary').textContent = summary.latest_date ?? '-';
+                document.getElementById('myRecordsLatestHospitalSummary').textContent = summary.latest_hospital ?? '-';
+            }
+
             async function fetchMyRecords(page = currentMyRecordsPage) {
                 const response = await fetch(`/rekam-medis-saya?page=${page}`, {
                     headers: { Accept: 'application/json' },
@@ -168,6 +177,7 @@
                 currentMyRecordsPage = payload.pagination.current_page;
                 renderMyRecords(payload.data || []);
                 renderMyRecordsPagination(payload.pagination);
+                updateMyRecordsSummary(payload.summary || {});
 
                 const nextUrl = new URL(window.location.href);
                 nextUrl.searchParams.set('page', currentMyRecordsPage);
@@ -181,6 +191,11 @@
             });
 
             renderMyRecordsPagination(initialMyRecordsPagination);
+
+            window.addEventListener('realtime:data-changed', event => {
+                if (!event.detail?.scopes?.includes('patient-records')) return;
+                fetchMyRecords(currentMyRecordsPage).catch(error => console.error(error));
+            });
         </script>
     @endpush
 </x-role-shell>

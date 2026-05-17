@@ -168,6 +168,9 @@
                 font-size: 0.82rem;
                 font-weight: 600;
             }
+            .patient-lookup {
+                position: relative;
+            }
             .form-subsection {
                 display: grid;
                 gap: 16px;
@@ -195,6 +198,43 @@
             }
             .info-value {
                 flex: 1;
+            }
+            .nurse-create-modal {
+                padding: 24px;
+            }
+            .nurse-create-dialog {
+                width: min(860px, 100%);
+                max-height: min(820px, calc(100vh - 48px));
+                display: grid;
+                grid-template-rows: auto minmax(0, 1fr) auto;
+                overflow: hidden;
+            }
+            .nurse-create-header {
+                padding: 20px 22px;
+            }
+            .nurse-create-header-copy {
+                display: grid;
+                gap: 3px;
+            }
+            .nurse-create-header-copy small {
+                color: #60716e;
+                font-size: 0.78rem;
+                font-weight: 700;
+                text-transform: uppercase;
+            }
+            .nurse-create-body {
+                display: grid;
+                gap: 16px;
+                overflow-y: auto;
+                padding: 20px 22px;
+            }
+            .nurse-create-footer {
+                display: flex;
+                justify-content: flex-end;
+                gap: 10px;
+                padding: 16px 22px;
+                border-top: 1px solid #d9e3df;
+                background: #fff;
             }
             .nurse-detail-modal {
                 padding: 24px;
@@ -465,8 +505,17 @@
                 .nurse-edit-modal {
                     padding: 14px;
                 }
+                .nurse-create-modal {
+                    padding: 14px;
+                }
                 .nurse-detail-modal {
                     padding: 14px;
+                }
+                .nurse-create-body,
+                .nurse-create-header,
+                .nurse-create-footer {
+                    padding-left: 16px;
+                    padding-right: 16px;
                 }
                 .nurse-detail-body,
                 .nurse-detail-header,
@@ -489,6 +538,12 @@
                 }
                 .nurse-edit-footer {
                     flex-direction: column-reverse;
+                }
+                .nurse-create-footer {
+                    flex-direction: column-reverse;
+                }
+                .nurse-create-footer .btn {
+                    width: 100%;
                 }
                 .nurse-edit-footer .btn {
                     width: 100%;
@@ -607,12 +662,12 @@
                                     <td><span class="status-badge status-{{ $pasien->status }}">{{ $pasien->status === 'menunggu' ? 'Menunggu' : ($pasien->status === 'diproses' ? 'Diproses' : 'Selesai') }}</span></td>
                                     <td>
                                         <div class="nurse-patient-actions">
-                                            <button type="button" class="btn btn-warning btn-sm" onclick="updateStatus({{ $pasien->id }}, '{{ $pasien->status }}')">Proses</button>
-                                            <button type="button" class="btn btn-info btn-sm" onclick="editDataMedis({{ $pasien->id }})">Edit Medis</button>
+                                            <button type="button" class="btn btn-warning btn-sm" onclick="updateStatus({{ $pasien->id }}, '{{ $pasien->status }}', this)">Proses</button>
+                                            <button type="button" class="btn btn-info btn-sm" onclick="editDataMedis({{ $pasien->id }}, this)">Edit Medis</button>
                                             <a href="{{ route('pasien.edit-keluhan', $pasien->id) }}" class="btn btn-purple btn-sm">Edit Keluhan</a>
-                                            <button type="button" class="btn btn-primary btn-sm" onclick="lihatDetail({{ $pasien->id }})">Detail</button>
+                                            <button type="button" class="btn btn-primary btn-sm" onclick="lihatDetail({{ $pasien->id }}, this)">Detail</button>
                                             @if($pasien->status === 'menunggu')
-                                                <button type="button" class="btn btn-secondary btn-sm" onclick="kirimKeDokter({{ $pasien->id }})">Kirim ke Dokter</button>
+                                                <button type="button" class="btn btn-secondary btn-sm" onclick="kirimKeDokter({{ $pasien->id }}, this)">Kirim ke Dokter</button>
                                             @endif
                                         </div>
                                     </td>
@@ -773,11 +828,11 @@
                         const statusClass = `status-${patient.status}`;
                         const date = new Date(patient.created_at);
                         const actions = `
-                            <button type="button" class="btn btn-warning btn-sm" onclick="updateStatus(${Number(patient.id)}, '${escapeHtml(patient.status)}')">Proses</button>
-                            <button type="button" class="btn btn-info btn-sm" onclick="editDataMedis(${Number(patient.id)})">Edit Medis</button>
+                            <button type="button" class="btn btn-warning btn-sm" onclick="updateStatus(${Number(patient.id)}, '${escapeHtml(patient.status)}', this)">Proses</button>
+                            <button type="button" class="btn btn-info btn-sm" onclick="editDataMedis(${Number(patient.id)}, this)">Edit Medis</button>
                             <a href="/pasien/${Number(patient.id)}/edit-keluhan" class="btn btn-purple btn-sm">Edit Keluhan</a>
-                            <button type="button" class="btn btn-primary btn-sm" onclick="lihatDetail(${Number(patient.id)})">Detail</button>
-                            ${patient.status === 'menunggu' ? `<button type="button" class="btn btn-secondary btn-sm" onclick="kirimKeDokter(${Number(patient.id)})">Kirim ke Dokter</button>` : ''}
+                            <button type="button" class="btn btn-primary btn-sm" onclick="lihatDetail(${Number(patient.id)}, this)">Detail</button>
+                            ${patient.status === 'menunggu' ? `<button type="button" class="btn btn-secondary btn-sm" onclick="kirimKeDokter(${Number(patient.id)}, this)">Kirim ke Dokter</button>` : ''}
                         `;
 
                         return `
@@ -860,11 +915,11 @@
                 });
             }
 
-            function updateStatus(id, currentStatus) {
+            function updateStatus(id, currentStatus, button) {
                 const nextStatus = currentStatus === 'menunggu' ? 'diproses' : (currentStatus === 'diproses' ? 'selesai' : null);
                 if (!nextStatus || !confirm(`Ubah status pasien menjadi "${nextStatus === 'diproses' ? 'Diproses' : 'Selesai'}"?`)) return;
 
-                fetch(`/pasien/${id}/status`, {
+                const request = () => fetch(`/pasien/${id}/status`, {
                     method: 'PATCH',
                     headers: {
                         'Content-Type': 'application/json',
@@ -879,15 +934,22 @@
                         return data;
                     })
                     .then(data => {
-                        if (data.success) loadData();
+                        if (data.success) return loadData();
+                    });
+
+                (window.AppLoading
+                    ? window.AppLoading.run(button, request, {
+                        label: 'Memproses...',
+                        message: 'Memperbarui status pasien...',
                     })
+                    : request())
                     .catch(error => alert(error.message));
             }
 
-            function kirimKeDokter(id) {
+            function kirimKeDokter(id, button) {
                 if (!confirm('Kirim data pasien ini ke dokter? Periksa kembali data medis pasien sebelum mengirim.')) return;
 
-                fetch(`/pasien/${id}/kirim-ke-dokter`, {
+                const request = () => fetch(`/pasien/${id}/kirim-ke-dokter`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -903,9 +965,16 @@
                     .then(data => {
                         if (data.success) {
                             alert('Data berhasil dikirim ke dokter.');
-                            loadData();
+                            return loadData();
                         }
+                    });
+
+                (window.AppLoading
+                    ? window.AppLoading.run(button, request, {
+                        label: 'Mengirim...',
+                        message: 'Mengirim data ke dokter...',
                     })
+                    : request())
                     .catch(error => alert(error.message || 'Terjadi kesalahan saat mengirim data.'));
             }
 
@@ -924,85 +993,93 @@
             }
 
             function showFormPasien() {
-                currentView = 'form';
                 const dokterOptions = daftarDokter.map(dokter => `<option value="${escapeHtml(dokter.id)}">dr. ${escapeHtml(dokter.name)} (${formatPoliLabel(dokter.poli)})</option>`).join('');
 
-                document.getElementById('contentArea').innerHTML = `
-                    <section class="surface-panel">
-                        <div class="section-heading">
-                            <div>
-                                <h2>Form Input Data Pasien</h2>
-                                <p class="muted">Isi data pasien dan pemeriksaan awal, lalu pilih dokter tujuan.</p>
-                            </div>
-                        </div>
-                        <form method="POST" action="{{ url('/pasien') }}" class="form-grid">
+                closeModal('createPatientModal');
+                document.body.insertAdjacentHTML('beforeend', `
+                    <div class="modal nurse-create-modal" id="createPatientModal">
+                        <form method="POST" action="{{ url('/pasien') }}" class="modal-content nurse-create-dialog">
                             @csrf
-                            <div class="form-subsection">
-                                <h3>Data Pasien</h3>
-                                <div class="form-grid two">
-                                    <div class="form-group patient-lookup">
-                                        <label for="patientNameInput">Nama Lengkap Pasien</label>
-                                        <input type="hidden" name="user_id" id="registeredPatientUserId">
-                                        <div class="field-control">
-                                            <span class="field-icon" aria-hidden="true">${icon('user')}</span>
-                                            <input id="patientNameInput" type="text" name="nama_lengkap" autocomplete="off" required>
+                            <div class="modal-header nurse-create-header">
+                                <div class="nurse-create-header-copy">
+                                    <small>Pasien Baru</small>
+                                    <h3>Tambah Pasien</h3>
+                                </div>
+                                <button type="button" class="close-modal" onclick="closeModal('createPatientModal')" aria-label="Tutup modal">&times;</button>
+                            </div>
+                            <div class="nurse-create-body">
+                                <div class="form-subsection">
+                                    <h3>Data Pasien</h3>
+                                    <div class="form-grid two">
+                                        <div class="form-group patient-lookup">
+                                            <label for="patientNameInput">Nama Lengkap Pasien</label>
+                                            <input type="hidden" name="user_id" id="registeredPatientUserId">
+                                            <div class="field-control">
+                                                <span class="field-icon" aria-hidden="true">${icon('user')}</span>
+                                                <input id="patientNameInput" type="text" name="nama_lengkap" autocomplete="off" required>
+                                            </div>
+                                            <div id="patientSearchResults" class="patient-search-results" hidden></div>
+                                            <small id="selectedPatientHint" class="selected-patient-hint" hidden></small>
                                         </div>
-                                        <div id="patientSearchResults" class="patient-search-results" hidden></div>
-                                        <small id="selectedPatientHint" class="selected-patient-hint" hidden></small>
+                                        <div class="form-group">
+                                            <label for="patientGenderInput">Jenis Kelamin</label>
+                                            <div class="field-control">
+                                                <span class="field-icon" aria-hidden="true">${icon('users')}</span>
+                                                <select id="patientGenderInput" name="jenis_kelamin" required>
+                                                    <option value="">Pilih</option>
+                                                    <option value="L">Laki-laki</option>
+                                                    <option value="P">Perempuan</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        ${field('Usia (Tahun)', 'patientAgeInput', 'usia', 'number', 'activity', 'required')}
+                                        ${field('No. Telepon', 'patientPhoneInput', 'no_telp', 'text', 'phone', 'placeholder="081234567890"')}
                                     </div>
+                                    ${field('Alamat', 'patientAddressInput', 'alamat', 'textarea', 'map', 'rows="2"')}
+                                    ${field('Keluhan Utama', 'patientComplaintInput', 'keluhan', 'textarea', 'note', 'rows="3" required')}
+                                </div>
+                                <div class="form-subsection">
+                                    <h3>Data Pemeriksaan Awal</h3>
+                                    <div class="form-grid two">
+                                        ${field('Tensi Darah', 'patientBloodPressureInput', 'tekanan_darah', 'text', 'activity', 'placeholder="120/80"')}
+                                        ${field('Suhu Tubuh', 'patientTemperatureInput', 'suhu', 'number', 'thermometer', 'step="0.1" placeholder="36.5"')}
+                                        ${field('Berat Badan', 'patientWeightInput', 'berat_badan', 'number', 'scale', 'step="0.1" placeholder="65"')}
+                                        ${field('Tinggi Badan', 'patientHeightInput', 'tinggi_badan', 'number', 'ruler', 'placeholder="165"')}
+                                    </div>
+                                    ${field('Catatan Perawat', 'patientNurseNoteInput', 'catatan_perawat', 'textarea', 'clipboard', 'rows="2"')}
+                                </div>
+                                <div class="form-subsection">
+                                    <h3>Tujuan Dokter</h3>
                                     <div class="form-group">
-                                        <label for="patientGenderInput">Jenis Kelamin</label>
+                                        <label for="patientDoctorInput">Pilih Dokter Tujuan</label>
                                         <div class="field-control">
-                                            <span class="field-icon" aria-hidden="true">${icon('users')}</span>
-                                            <select id="patientGenderInput" name="jenis_kelamin" required>
-                                                <option value="">Pilih</option>
-                                                <option value="L">Laki-laki</option>
-                                                <option value="P">Perempuan</option>
+                                            <span class="field-icon" aria-hidden="true">${icon('doctor')}</span>
+                                            <select id="patientDoctorInput" name="dokter_id" required>
+                                                <option value="">Pilih dokter</option>
+                                                ${dokterOptions}
                                             </select>
                                         </div>
                                     </div>
-                                    ${field('Usia (Tahun)', 'patientAgeInput', 'usia', 'number', 'activity', 'required')}
-                                    ${field('No. Telepon', 'patientPhoneInput', 'no_telp', 'text', 'phone', 'placeholder="081234567890"')}
-                                </div>
-                                ${field('Alamat', 'patientAddressInput', 'alamat', 'textarea', 'map', 'rows="2"')}
-                                ${field('Keluhan Utama', 'patientComplaintInput', 'keluhan', 'textarea', 'note', 'rows="3" required')}
-                            </div>
-                            <div class="form-subsection">
-                                <h3>Data Pemeriksaan Awal</h3>
-                                <div class="form-grid two">
-                                    ${field('Tensi Darah', 'patientBloodPressureInput', 'tekanan_darah', 'text', 'activity', 'placeholder="120/80"')}
-                                    ${field('Suhu Tubuh', 'patientTemperatureInput', 'suhu', 'number', 'thermometer', 'step="0.1" placeholder="36.5"')}
-                                    ${field('Berat Badan', 'patientWeightInput', 'berat_badan', 'number', 'scale', 'step="0.1" placeholder="65"')}
-                                    ${field('Tinggi Badan', 'patientHeightInput', 'tinggi_badan', 'number', 'ruler', 'placeholder="165"')}
-                                </div>
-                                ${field('Catatan Perawat', 'patientNurseNoteInput', 'catatan_perawat', 'textarea', 'clipboard', 'rows="2"')}
-                            </div>
-                            <div class="form-subsection">
-                                <h3>Tujuan Dokter</h3>
-                                <div class="form-group">
-                                    <label for="patientDoctorInput">Pilih Dokter Tujuan</label>
-                                    <div class="field-control">
-                                        <span class="field-icon" aria-hidden="true">${icon('doctor')}</span>
-                                        <select id="patientDoctorInput" name="dokter_id" required>
-                                            <option value="">Pilih dokter</option>
-                                            ${dokterOptions}
-                                        </select>
-                                    </div>
                                 </div>
                             </div>
-                            <div class="inline-actions">
-                                <button type="button" class="btn btn-secondary" onclick="showDashboard()">Batal</button>
+                            <div class="nurse-create-footer">
+                                <button type="button" class="btn btn-secondary" onclick="closeModal('createPatientModal')">Batal</button>
                                 <button type="submit" class="btn btn-primary">Simpan Data Pasien</button>
                             </div>
                         </form>
-                    </section>
-                `;
+                    </div>
+                `);
+
+                const modal = document.getElementById('createPatientModal');
+                if (modal) {
+                    modal.style.display = 'flex';
+                }
 
                 bindRegisteredPatientLookup();
             }
 
-            function editDataMedis(id) {
-                fetch(`/pasien/${id}`, { headers: { Accept: 'application/json' } })
+            function editDataMedis(id, button) {
+                const request = () => fetch(`/pasien/${id}`, { headers: { Accept: 'application/json' } })
                     .then(response => response.json())
                     .then(data => {
                         if (!data.success) throw new Error(data.message || 'Gagal memuat data');
@@ -1074,13 +1151,20 @@
                                     </div>
                                     <div class="nurse-edit-footer">
                                         <button type="button" class="btn btn-secondary" onclick="closeModal('editMedisModal')">Batal</button>
-                                        <button type="button" class="btn btn-primary" onclick="saveDataMedis()">Simpan Perubahan</button>
+                                        <button type="button" class="btn btn-primary" onclick="saveDataMedis(this)">Simpan Perubahan</button>
                                     </div>
                                 </div>
                             </div>
                         `);
                         document.getElementById('editMedisModal').style.display = 'flex';
+                    });
+
+                (window.AppLoading
+                    ? window.AppLoading.run(button, request, {
+                        label: 'Memuat...',
+                        message: 'Memuat data medis pasien...',
                     })
+                    : request())
                     .catch(error => alert(error.message || 'Gagal memuat data pasien.'));
             }
 
@@ -1098,7 +1182,7 @@
                 `;
             }
 
-            function saveDataMedis() {
+            function saveDataMedis(button) {
                 const payload = {
                     tekanan_darah: document.getElementById('edit_tekanan_darah')?.value || null,
                     suhu: document.getElementById('edit_suhu')?.value || null,
@@ -1108,7 +1192,7 @@
                     dokter_id: document.getElementById('edit_dokter_id')?.value || null,
                 };
 
-                fetch(`/pasien/${currentEditId}/update-medis`, {
+                const request = () => fetch(`/pasien/${currentEditId}/update-medis`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -1129,14 +1213,21 @@
                         if (data.success) {
                             alert('Data medis berhasil diperbarui.');
                             closeModal('editMedisModal');
-                            loadData();
+                            return loadData();
                         }
+                    });
+
+                (window.AppLoading
+                    ? window.AppLoading.run(button, request, {
+                        label: 'Menyimpan...',
+                        message: 'Menyimpan data medis...',
                     })
+                    : request())
                     .catch(error => alert(error.message || 'Terjadi kesalahan saat menyimpan data.'));
             }
 
-            function lihatDetail(id) {
-                fetch(`/pasien/${id}`, { headers: { Accept: 'application/json' } })
+            function lihatDetail(id, button) {
+                const request = () => fetch(`/pasien/${id}`, { headers: { Accept: 'application/json' } })
                     .then(async response => {
                         const data = await response.json();
                         if (!response.ok) throw new Error(data.message || 'Gagal memuat detail pasien.');
@@ -1212,7 +1303,14 @@
                             </div>
                         `);
                         document.getElementById('detailModal').style.display = 'flex';
+                    });
+
+                (window.AppLoading
+                    ? window.AppLoading.run(button, request, {
+                        label: 'Memuat...',
+                        message: 'Memuat detail pasien...',
                     })
+                    : request())
                     .catch(error => alert(error.message || 'Gagal memuat detail pasien.'));
             }
 
@@ -1235,6 +1333,12 @@
             }
 
             function closeModal(modalId) {
+                if (modalId === 'createPatientModal') {
+                    clearTimeout(patientLookupTimer);
+                    patientLookupAbortController?.abort();
+                    registeredPatientMatches = [];
+                }
+
                 document.getElementById(modalId)?.remove();
             }
 
@@ -1349,7 +1453,11 @@
             renderAjaxPagination('nursePaginationSummary', 'nursePagination', initialNursePagination, 'pasien');
             loadData();
             loadDokter();
-            setInterval(() => loadData(), 10000);
+
+            window.addEventListener('realtime:data-changed', event => {
+                if (!event.detail?.scopes?.includes('nurse-dashboard')) return;
+                loadData(currentPatientPage);
+            });
         </script>
     @endpush
 </x-role-shell>
